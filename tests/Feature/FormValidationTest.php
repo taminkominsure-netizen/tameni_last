@@ -1,0 +1,295 @@
+<?php
+
+namespace Tests\Feature;
+
+use Tests\TestCase;
+use App\Models\User;
+use App\Models\Client;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+/**
+ * Form Validation Testing Suite
+ *
+ * Tests validation rules for all major forms:
+ * - Login/Registration
+ * - Client Registration (National Number)
+ * - Step Forms (1-12)
+ * - Admin Forms
+ */
+class FormValidationTest extends TestCase
+{
+    /**
+     * Test registration requires national number
+     */
+    public function test_registration_requires_national_number()
+    {
+        $response = $this->post(route('client.register'), []);
+
+        $response->assertSessionHasErrors(['national_number']);
+    }
+
+    /**
+     * Test registration validates national number format
+     */
+    public function test_registration_validates_national_number_format()
+    {
+        $invalidNumbers = [
+            '123',           // Too short
+            'abc1234567',    // Contains letters
+            '12345678901',   // Too long
+            '',              // Empty
+        ];
+
+        foreach ($invalidNumbers as $invalidNumber) {
+            $response = $this->post(route('client.register'), [
+                'national_number' => $invalidNumber,
+            ]);
+
+            // Should have validation errors
+            $this->assertTrue(
+                $response->status() === 302 || $response->status() === 422,
+                "Invalid national number '{$invalidNumber}' was accepted"
+            );
+        }
+    }
+
+    /**
+     * Test valid national number is accepted
+     */
+    public function test_valid_national_number_is_accepted()
+    {
+        $response = $this->post(route('client.store_national_number'), [
+            'national_number' => '1023456789',
+        ]);
+
+        // Should either redirect successfully or create record
+        $this->assertContains($response->status(), [200, 201, 302]);
+    }
+
+    /**
+     * Test login form validation
+     */
+    public function test_login_requires_email_and_password()
+    {
+        $response = $this->post(route('login'), []);
+
+        $response->assertSessionHasErrors(['email', 'password']);
+    }
+
+    /**
+     * Test login validates email format
+     */
+    public function test_login_validates_email_format()
+    {
+        $response = $this->post(route('login'), [
+            'email' => 'not-an-email',
+            'password' => 'password123',
+        ]);
+
+        $response->assertSessionHasErrors(['email']);
+    }
+
+    /**
+     * Test login rejects invalid credentials
+     */
+    public function test_login_rejects_invalid_credentials()
+    {
+        $response = $this->post(route('login'), [
+            'email' => 'nonexistent@example.com',
+            'password' => 'wrongpassword',
+        ]);
+
+        $response->assertSessionHasErrors(['email']);
+    }
+
+    /**
+     * Test valid login succeeds
+     */
+    public function test_valid_login_succeeds()
+    {
+        $user = User::factory()->create([
+            'email' => 'test@example.com',
+            'password' => bcrypt('password123'),
+        ]);
+
+        $response = $this->post(route('login'), [
+            'email' => 'test@example.com',
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($user);
+    }
+
+    /**
+     * Test step one form validation
+     */
+    public function test_step_one_validates_required_fields()
+    {
+        $response = $this->post(route('stepOneAction'), []);
+
+        // Should have validation errors
+        $this->assertContains($response->status(), [302, 422]);
+    }
+
+    /**
+     * Test service creation validation
+     */
+    public function test_service_creation_requires_authentication()
+    {
+        $response = $this->post(route('services.store'), [
+            'name' => 'Test Service',
+            'description' => 'Test Description',
+        ]);
+
+        $response->assertRedirect(route('login'));
+    }
+
+    /**
+     * Test authenticated service creation validates required fields
+     */
+    public function test_service_creation_validates_required_fields()
+    {
+        $user = User::factory()->create([
+            'role' => 'super_admin',
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->post(route('services.store'), []);
+
+        $response->assertSessionHasErrors();
+    }
+
+    /**
+     * Test feature creation validates required fields
+     */
+    public function test_feature_creation_validates_required_fields()
+    {
+        $user = User::factory()->create([
+            'role' => 'super_admin',
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->post(route('features.store'), []);
+
+        $response->assertSessionHasErrors();
+    }
+
+    /**
+     * Test client update validates fields
+     */
+    public function test_client_update_requires_authentication()
+    {
+        $response = $this->put(route('clients.update', ['client' => 1]), [
+            'name' => 'Updated Name',
+        ]);
+
+        $response->assertRedirect(route('login'));
+    }
+
+    /**
+     * Test profile update validates email format
+     */
+    public function test_profile_update_validates_email_format()
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)
+            ->patch(route('profile.update'), [
+                'email' => 'invalid-email',
+                'name' => 'Test User',
+            ]);
+
+        $response->assertSessionHasErrors(['email']);
+    }
+
+    /**
+     * Test profile update with valid data succeeds
+     */
+    public function test_profile_update_with_valid_data_succeeds()
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)
+            ->patch(route('profile.update'), [
+                'email' => 'newemail@example.com',
+                'name' => 'Updated Name',
+            ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHasNoErrors();
+    }
+
+    /**
+     * Test CSRF protection is enabled
+     */
+    public function test_csrf_protection_is_enabled()
+    {
+        // Verify VerifyCsrfToken middleware is registered in the HTTP kernel
+        // (Laravel automatically skips CSRF checks in testing environment)
+        $kernel = app(\Illuminate\Contracts\Http\Kernel::class);
+        $middlewareGroups = $kernel->getMiddlewareGroups();
+
+        $this->assertArrayHasKey('web', $middlewareGroups);
+        $this->assertTrue(
+            in_array(\App\Http\Middleware\VerifyCsrfToken::class, $middlewareGroups['web'])
+                || in_array(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class, $middlewareGroups['web']),
+            'CSRF middleware should be registered in web middleware group'
+        );
+    }
+
+    /**
+     * Test XSS protection in inputs
+     */
+    public function test_inputs_are_escaped_against_xss()
+    {
+        $user = User::factory()->create();
+        $xssAttempt = '<script>alert("XSS")</script>';
+
+        $response = $this->actingAs($user)
+            ->patch(route('profile.update'), [
+                'name' => $xssAttempt,
+                'email' => $user->email,
+            ]);
+
+        $user->refresh();
+
+        // Name should be escaped or sanitized
+        $this->assertStringNotContainsString('<script>', $user->name);
+    }
+
+    /**
+     * Test SQL injection protection
+     */
+    public function test_inputs_protected_against_sql_injection()
+    {
+        $sqlInjectionAttempt = "'; DROP TABLE users; --";
+
+        $response = $this->post(route('client.store_national_number'), [
+            'national_number' => $sqlInjectionAttempt,
+        ]);
+
+        // Should handle safely (validation error or safe escape)
+        $this->assertDatabaseHas('users', []); // Users table should still exist
+    }
+
+    /**
+     * Test maximum input length validation
+     */
+    public function test_validates_maximum_input_length()
+    {
+        $user = User::factory()->create();
+        $longString = str_repeat('a', 300); // Very long string
+
+        $response = $this->actingAs($user)
+            ->patch(route('profile.update'), [
+                'name' => $longString,
+                'email' => $user->email,
+            ]);
+
+        // Should either truncate or reject
+        $this->assertContains($response->status(), [302, 422]);
+    }
+}

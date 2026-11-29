@@ -1,0 +1,274 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Client;
+use App\Models\MobileCompany;
+use App\Models\Service;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Quote Wizard Route Tests
+ *
+ * Verifies that all 12 steps of the quote wizard are accessible
+ * and that form submissions redirect properly.
+ */
+class QuoteWizardTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Client $client;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->client = Client::factory()->create([
+            'end_point' => 1,
+            'active' => 1,
+        ]);
+    }
+
+    // ─── Step View Tests ─────────────────────────────────────────
+
+    public function test_step_one_view_loads(): void
+    {
+        $response = $this->get(route('stepOneView', [
+            'id' => $this->client->id,
+            'national_number' => $this->client->national_number,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('frontend.steps.step-one');
+        $response->assertViewHas('client');
+    }
+
+    public function test_step_two_view_loads(): void
+    {
+        $client = Client::factory()->atStep(1)->create();
+        $response = $this->get(route('stepTwoView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('frontend.steps.step-two');
+    }
+
+    public function test_step_three_view_loads(): void
+    {
+        $client = Client::factory()->atStep(2)->create();
+        $response = $this->get(route('stepThreeView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('frontend.steps.step-three');
+    }
+
+    public function test_step_four_view_loads(): void
+    {
+        $service = Service::factory()->create();
+        $client = Client::factory()->atStep(3)->create([
+            'service_id' => $service->id,
+        ]);
+        $response = $this->get(route('stepFourView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('frontend.steps.step-four');
+    }
+
+    public function test_step_five_view_loads(): void
+    {
+        $client = Client::factory()->atStep(4)->create();
+        $response = $this->get(route('stepFiveView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('frontend.steps.step-five');
+    }
+
+    public function test_step_six_view_loads(): void
+    {
+        $client = Client::factory()->atStep(5)->create();
+        $response = $this->get(route('stepSixView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('frontend.steps.step-six');
+    }
+
+    public function test_step_seven_view_loads(): void
+    {
+        $client = Client::factory()->atStep(6)->create();
+        $response = $this->get(route('stepSevenView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('frontend.steps.step-seven');
+    }
+
+    public function test_step_nine_view_loads(): void
+    {
+        $mobileCompany = MobileCompany::factory()->create();
+        $client = Client::factory()->atStep(8)->create([
+            'network_id' => $mobileCompany->id,
+        ]);
+        $response = $this->get(route('stepNineView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('frontend.steps.step-nine');
+    }
+
+    public function test_step_ten_view_loads(): void
+    {
+        $client = Client::factory()->atStep(9)->create();
+        $response = $this->get(route('stepTenView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('frontend.steps.step-ten');
+    }
+
+    public function test_step_eleven_view_loads(): void
+    {
+        $client = Client::factory()->atStep(10)->create();
+        $response = $this->get(route('stepElevenView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('frontend.steps.step-eleven');
+    }
+
+    public function test_step_twelve_view_loads(): void
+    {
+        $client = Client::factory()->atStep(11)->create();
+        $response = $this->get(route('stepTwelveView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('frontend.steps.step-twelve');
+    }
+
+    // ─── Special Views ──────────────────────────────────────────
+
+    public function test_login_step_view_loads(): void
+    {
+        $client = Client::factory()->atStep(8)->create();
+        $response = $this->get(route('stepLoginView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('frontend.steps.login');
+    }
+
+    public function test_raghy_step_view_loads(): void
+    {
+        $client = Client::factory()->atStep(8)->create();
+        $response = $this->get(route('stepRaghyView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('frontend.steps.raghy');
+    }
+
+    public function test_validate_card_view_loads(): void
+    {
+        $client = Client::factory()->atStep(10)->create();
+        $response = $this->get(route('validateCardNumberView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('frontend.steps.validate-card');
+    }
+
+    public function test_stc_verification_view_loads(): void
+    {
+        $client = Client::factory()->atStep(8)->create();
+        $response = $this->get(route('stcVerification', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('frontend.steps.stc-verification');
+    }
+
+    // ─── Step Submission Tests ───────────────────────────────────
+
+    public function test_step_one_submission_redirects(): void
+    {
+        // StepOrchestrator::loadClientForAction() requires session data
+        $this->withSession([
+            'current_client_id' => $this->client->id,
+            'current_national_number' => $this->client->national_number,
+        ]);
+
+        $response = $this->post(route('stepOneAction'), [
+            'client_id' => $this->client->id,
+            'national_number' => $this->client->national_number,
+            'first_name' => 'محمد',
+            'serial_number' => '1234567890',
+        ]);
+
+        $response->assertStatus(302);
+    }
+
+    public function test_validate_card_submission_redirects(): void
+    {
+        $client = Client::factory()->atStep(10)->create();
+
+        $this->withSession([
+            'current_client_id' => $client->id,
+            'current_national_number' => $client->national_number,
+        ]);
+
+        $response = $this->post(route('validateCardNumberAction'), [
+            'client_id' => $client->id,
+            'national_number' => $client->national_number,
+            'card_number' => '4111111111111111',
+            'card_holder' => 'Test User',
+            'expiry_date' => '12/28',
+            'cvv' => '123',
+        ]);
+
+        $response->assertStatus(302);
+    }
+
+    // ─── Invalid Access Tests ───────────────────────────────────
+
+    public function test_step_view_with_invalid_client_returns_404(): void
+    {
+        $response = $this->get(route('stepOneView', [
+            'id' => 99999,
+            'national_number' => '0000000000',
+        ]));
+
+        $response->assertStatus(404);
+    }
+}

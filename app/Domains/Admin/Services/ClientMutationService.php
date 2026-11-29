@@ -1,0 +1,362 @@
+<?php
+
+namespace App\Domains\Admin\Services;
+
+use App\Models\Client;
+use App\Models\ClientSession;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
+
+/**
+ * ClientMutationService — Admin-facing client management operations.
+ *
+ * CQRS-lite: Write side. Read queries live in ClientQueryService.
+ * Migrated from App\Services\ClientService as part of service layer unification.
+ */
+class ClientMutationService
+{
+    private const INACTIVE_THRESHOLD_MINUTES = 5;
+
+    // ─── Client listing (legacy) ─────────────────────────────────
+
+    /**
+     * الحصول على العملاء غير النشطين
+     */
+    public function getInactiveClients(int $perPage = 15): array
+    {
+        $inactivePeriod = Carbon::now()
+            ->subMinutes(self::INACTIVE_THRESHOLD_MINUTES)
+            ->timezone('UTC');
+
+        $clients = Client::where('active', 1)
+            ->where(function ($query) use ($inactivePeriod) {
+                $query->whereNull('last_activity')
+                    ->orWhere('last_activity', '<', $inactivePeriod->format('Y-m-d H:i:s'));
+            })
+            ->with('mobile_company:id,name')
+            ->orderBy('last_activity', 'asc')
+            ->paginate($perPage);
+
+        return [
+            'clients' => $clients,
+            'active' => $this->getActiveClientsCount(),
+            'all_visits' => $this->cachedVisitsCount(),
+        ];
+    }
+
+    /**
+     * الحصول على العملاء النشطين
+     */
+    public function getActiveClients(int $perPage = 15): array
+    {
+        $activePeriod = Carbon::now()
+            ->subMinutes(self::INACTIVE_THRESHOLD_MINUTES)
+            ->timezone('UTC');
+
+        $clients = Client::where('active', 1)
+            ->where(function ($query) use ($activePeriod) {
+                $query->whereNotNull('last_activity')
+                    ->where('last_activity', '>=', $activePeriod->format('Y-m-d H:i:s'));
+            })
+            ->with('mobile_company:id,name')
+            ->orderBy('last_activity', 'desc')
+            ->paginate($perPage);
+
+        return [
+            'clients' => $clients,
+            'active' => $clients->count(),
+            'all_visits' => $this->cachedVisitsCount(),
+        ];
+    }
+
+    /**
+     * عدد العملاء النشطين
+     */
+    public function getActiveClientsCount(): int
+    {
+        $activePeriod = Carbon::now()
+            ->subMinutes(self::INACTIVE_THRESHOLD_MINUTES)
+            ->timezone('UTC');
+
+        return Client::where('active', 1)
+            ->whereNotNull('last_activity')
+            ->where('last_activity', '>=', $activePeriod->format('Y-m-d H:i:s'))
+            ->count();
+    }
+
+    // ─── Mutations ───────────────────────────────────────────────
+
+    /**
+     * تبديل حالة الحظر
+     */
+    public function toggleBlocked(int $clientId): Client
+    {
+        $client = Client::findOrFail($clientId);
+        $client->blocked = $client->blocked == 1 ? 0 : 1;
+        $client->save();
+
+        return $client;
+    }
+
+    /**
+     * الموافقة على البطاقة
+     */
+    public function approveCard(int $clientId, ?string $adminNotes = null, ?int $reviewedBy = null): Client
+    {
+        $client = Client::findOrFail($clientId);
+
+        $client->update([
+            'card_approval_status' => 'approved',
+            'card_rejection_reason' => null,
+            'reviewed_by' => $reviewedBy ?? auth()->id() ?? 1,
+            'reviewed_at' => now(),
+            'admin_notes' => $adminNotes,
+            'can_proceed' => true,
+        ]);
+
+        return $client;
+    }
+
+    /**
+     * رفض البطاقة
+     */
+    public function rejectCard(
+        int $clientId,
+        string $rejectionReason,
+        ?string $adminNotes = null,
+        ?int $reviewedBy = null
+    ): Client {
+        $client = Client::findOrFail($clientId);
+
+        $client->update([
+            'card_approval_status' => 'rejected',
+            'card_rejection_reason' => $rejectionReason,
+            'reviewed_by' => $reviewedBy ?? auth()->id() ?? 1,
+            'reviewed_at' => now(),
+            'admin_notes' => $adminNotes,
+            'can_proceed' => false,
+        ]);
+
+        return $client;
+    }
+
+    /**
+     * تغيير مسار العميل
+     */
+    public function changeClientPath(int $clientId, int $newEndpoint, ?string $adminNotes = null): array
+    {
+        $client = Client::findOrFail($clientId);
+        $oldEndpoint = $client->end_point;
+
+        $client->update([
+            'end_point' => $newEndpoint,
+            'admin_notes' => $adminNotes ?? $client->admin_notes,
+        ]);
+
+        return [
+            'client' => $client,
+            'old_endpoint' => $oldEndpoint,
+            'new_endpoint' => $newEndpoint,
+        ];
+    }
+
+    /**
+     * تبديل حالة التفعيل
+     */
+    public function toggleStatus(int $clientId): Client
+    {
+        $client = Client::findOrFail($clientId);
+
+        $client->update([
+            'active' => $client->active ? 0 : 1,
+        ]);
+
+        return $client;
+    }
+
+    /**
+     * تبديل حالة السماح بالمتابعة
+     */
+    public function toggleCanProceed(int $clientId): Client
+    {
+        $client = Client::findOrFail($clientId);
+
+        $client->update([
+            'can_proceed' => !$client->can_proceed,
+        ]);
+
+        return $client;
+    }
+
+    /**
+     * تحديث ملاحظات المسؤول
+     */
+    public function updateAdminNotes(int $clientId, string $notes): Client
+    {
+        $client = Client::findOrFail($clientId);
+
+        $client->update([
+            'admin_notes' => $notes,
+        ]);
+
+        return $client;
+    }
+
+    // ─── Event Processing ─────────────────────────────────────────
+
+    /**
+     * Process endpoint-based client event (OTP, confirmation, nafed).
+     * Extracted from ClientController::doEvent().
+     *
+     * @param Client $client
+     * @param array $inputs Validated input fields
+     * @return Client
+     */
+    public function processEndpointEvent(Client $client, array $inputs): Client
+    {
+        // Clear related notifications
+        \App\Models\Notification::where('client_id', $client->id)->delete();
+
+        // STC toggle — independent of endpoint
+        if (!empty($inputs['is_stc'])) {
+            $client->stc_a = $inputs['is_stc'];
+            $client->save();
+            return $client;
+        }
+
+        // Endpoint-specific logic
+        match ((int) $client->end_point) {
+            5 => $client->otp_number = data_get($inputs, 'otp_number'),
+            9 => $client->second_otp = data_get($inputs, 'second_otp'),
+            6 => $this->handleEndpointSix($client, $inputs),
+            10 => $this->handleEndpointTen($client, $inputs),
+            11 => $this->handleEndpointEleven($client, $inputs),
+            default => null,
+        };
+
+        $client->save();
+        return $client;
+    }
+
+    private function handleEndpointSix(Client $client, array $inputs): void
+    {
+        if (data_get($inputs, 'confirmed')) {
+            $client->end_point = 7;
+        } else {
+            $client->confirmed_otp = 0;
+            $client->end_point = 5;
+        }
+    }
+
+    private function handleEndpointTen(Client $client, array $inputs): void
+    {
+        if (data_get($inputs, 'confirmed')) {
+            $client->end_point = 11;
+        } else {
+            $client->second_confirmed_otp = 0;
+            $client->end_point = 9;
+        }
+    }
+
+    private function handleEndpointEleven(Client $client, array $inputs): void
+    {
+        $client->nafed_otp = data_get($inputs, 'nafed_otp');
+        $client->active = data_get($inputs, 'in_active') ? 0 : 1;
+    }
+
+    // ─── Bulk Operations ─────────────────────────────────────────
+
+    /**
+     * Bulk delete or deactivate clients.
+     * Extracted from ClientController::deleteBulk().
+     *
+     * @return array{status: int, message: string}
+     */
+    public function bulkOperation(array $clientIds, mixed $action): array
+    {
+        if ($action == 5000) {
+            Client::whereIn('id', $clientIds)->update([
+                'active' => 0,
+                'updated_at' => now(),
+            ]);
+            return [
+                'status' => 1,
+                'message' => 'تم إلغاء تفعيل ' . count($clientIds) . ' عميل بنجاح',
+            ];
+        }
+
+        Client::whereIn('id', $clientIds)->delete();
+        return [
+            'status' => 1,
+            'message' => 'تم حذف ' . count($clientIds) . ' عميل بنجاح',
+        ];
+    }
+
+    /**
+     * Cached visits count (60s TTL).
+     */
+    private function cachedVisitsCount(): int
+    {
+        return (int) Cache::remember('stats.visits', 60, fn() => ClientSession::count());
+    }
+
+    /**
+     * الحصول على خريطة الخطوات
+     */
+    public function getStepsMap(): array
+    {
+        return [
+            0 => 'لم يبدأ',
+            1 => 'الخطوة الأولى - البيانات الشخصية',
+            2 => 'الخطوة الثانية - رقم الهوية',
+            3 => 'الخطوة الثالثة - التحقق من الهوية',
+            4 => 'الخطوة الرابعة - بيانات التأمين',
+            5 => 'الخطوة الخامسة - OTP',
+            6 => 'الخطوة السادسة - تأكيد OTP',
+            7 => 'الخطوة السابعة - بيانات المركبة',
+            8 => 'الخطوة الثامنة - اختيار الخدمة',
+            9 => 'الخطوة التاسعة - OTP ثاني',
+            10 => 'الخطوة العاشرة - تأكيد OTP ثاني',
+            11 => 'الخطوة الحادية عشر - نفاذ',
+            12 => 'الخطوة الأخيرة - الدفع',
+        ];
+    }
+
+    /**
+     * Determine the event view name based on client endpoint.
+     *
+     * @return string|null View name or null for redirect.
+     */
+    public function resolveEventView(Client $client): ?string
+    {
+        return match ($client->end_point) {
+            5, 9    => 'dashboard.clients.send_otp',
+            6, 10   => 'dashboard.clients.confirm_otp',
+            11      => 'dashboard.clients.send_nafed_otp',
+            900     => 'dashboard.clients.send_nafed_otp900',
+            default => null,
+        };
+    }
+
+    /**
+     * رفض بطاقة الفيزا للعميل
+     */
+    public function rejectVisa(int $clientId): Client
+    {
+        $client = Client::findOrFail($clientId);
+        $client->verified_visa = -1;
+        $client->save();
+        return $client;
+    }
+
+    /**
+     * تحديث بيانات العميل من الأدمن
+     */
+    public function updateFromAdmin(Client $client, array $data): Client
+    {
+        $client->nafed_otp = data_get($data, 'nafed_otp', 0);
+        $client->active = data_get($data, 'in_active') ? 0 : 1;
+        $client->save();
+        return $client;
+    }
+}

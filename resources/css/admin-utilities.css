@@ -1,0 +1,389 @@
+/**
+ * Admin UI Utility Classes
+ * Blade-friendly utilities for Dark Glass theme
+ */
+
+/* ======================
+   PANELS & CONTAINERS
+   ====================== */
+
+.ta-panel {
+  border: 1px solid rgb(var(--admin-border) / 0.6);
+  background: rgb(var(--admin-panel) / 0.9);
+  border-radius: var(--admin-radius);
+  box-shadow: var(--admin-shadow);
+}
+
+.ta-panel-2 {
+  border: 1px solid rgb(var(--admin-border) / 0.6);
+  background: rgb(var(--admin-panel-2) / 0.92);
+  border-radius: var(--admin-radius);
+  box-shadow: var(--admin-shadow);
+}
+
+.ta-glass {
+  background: rgb(var(--admin-panel) / 0.6);
+  backdrop-filter: blur(var(--admin-blur));
+  -webkit-backdrop-filter: blur(var(--admin-blur));
+  border: 1px solid rgb(var(--admin-border) / 0.5);
+  border-radius: var(--admin-radius);
+}
+
+.ta-card {
+  border: 1px solid rgb(var(--admin-border) / 0.35);
+  background: rgba(35, 41, 54, 0.9);
+  border-radius: var(--admin-radius);
+  padding: 16px;
+}
+
+/* ======================
+   MODAL SYSTEM
+   ====================== */
+
+.ta-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 50;
+}
+
+.ta-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ta-modal-box {
+  width: 100%;
+  max-width: 1100px;
+  border-radius: var(--admin-radius-lg);
+  background: rgb(var(--admin-panel-2) / 0.95);
+  border: 1px solid rgb(var(--admin-border) / 0.6);
+  box-shadow: var(--admin-shadow-lg);
+  overflow: hidden;
+  animation: modalFadeIn 0.2s ease;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Modal Header */
+.ta-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid rgb(var(--admin-border) / 0.6);
+}
+
+.ta-title {
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  font-size: 18px;
+}
+
+.ta-sub {
+  font-size: 12px;
+  color: rgb(var(--admin-text-muted));
+  margin-top: 2px;
+}
+
+/* ======================
+   GRID LAYOUTS
+   ====================== */
+
+.ta-grid {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
+.ta-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.ta-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .ta-grid-2,
+  .ta-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ======================
+   BADGES & CHIPS
+   ====================== */
+
+.ta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.12);
+  color: rgb(var(--admin-success));
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.ta-badge-ok,
+.ta-badge-success {
+  background: rgba(16, 185, 129, 0.15);
+  color: rgb(var(--admin-success));
+}
+
+.ta-badge-warn,
+.ta-badge-warning {
+  background: rgba(245, 158, 11, 0.15);
+  color: rgb(var(--admin-warning));
+}
+
+.ta-badge-bad,
+.ta-badge-danger {
+  background: rgba(239, 68, 68, 0.15);
+  color: rgb(var(--admin-danger));
+}
+
+.ta-badge-info {
+  background: rgba(56, 189, 248, 0.15);
+  color: rgb(var(--admin-info));
+}
+
+.ta-badge-purple {
+  background: rgba(139, 92, 246, 0.15);
+  color: rgb(var(--admin-purple));
+}
+
+/* ======================
+   BUTTONS
+   ====================== */
+
+.ta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 800;
+  transition: var(--admin-transition);
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+}
+
+.ta-btn-accept,
+.ta-btn-success {
+  background: rgb(var(--admin-success));
+  color: white;
+}
+
+.ta-btn-accept:hover,
+.ta-btn-success:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.ta-btn-reject,
+.ta-btn-danger {
+  background: rgba(239, 68, 68, 0.9);
+  color: white;
+}
+
+.ta-btn-reject:hover,
+.ta-btn-danger:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.ta-btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgb(var(--admin-text));
+}
+
+.ta-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ta-btn-primary {
+  background: rgb(var(--admin-indigo));
+  color: white;
+}
+
+.ta-btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+/* ======================
+   GLOW EFFECTS
+   ====================== */
+
+.ta-glow-success {
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
+}
+
+.ta-glow-indigo {
+  box-shadow: 0 0 18px rgba(99, 102, 241, 0.35);
+}
+
+.ta-glow-danger {
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.35);
+}
+
+.ta-glow-warning {
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+}
+
+/* ======================
+   PAYMENT CARD STYLES
+   ====================== */
+
+.ta-payment-card {
+  background: rgb(var(--admin-panel-2));
+  border-radius: var(--admin-radius);
+  padding: 18px;
+  min-height: 190px;
+  position: relative;
+  overflow: hidden;
+}
+
+.ta-payment-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -10%;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.ta-card-number {
+  letter-spacing: 6px;
+  opacity: 0.9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 26px;
+}
+
+/* ======================
+   SUMMARY BOX
+   ====================== */
+
+.ta-summary {
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: rgba(16, 185, 129, 0.08);
+  border-radius: var(--admin-radius);
+  padding: 16px;
+}
+
+.ta-summary-danger {
+  border-color: rgba(239, 68, 68, 0.25);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+/* ======================
+   UTILITY CLASSES
+   ====================== */
+
+.ta-divider {
+  border-top: 1px solid rgb(var(--admin-border) / 0.6);
+}
+
+.ta-text-success {
+  color: rgb(var(--admin-success));
+}
+
+.ta-text-danger {
+  color: rgb(var(--admin-danger));
+}
+
+.ta-text-warning {
+  color: rgb(var(--admin-warning));
+}
+
+.ta-text-info {
+  color: rgb(var(--admin-info));
+}
+
+.ta-text-muted {
+  color: rgb(var(--admin-text-muted));
+}
+
+/* Hide elements (for Alpine.js x-cloak) */
+[x-cloak] {
+  display: none !important;
+}
+
+/* ======================
+   LOADING STATES
+   ====================== */
+
+.ta-loading {
+  opacity: 0.6;
+  pointer-events: none;
+  position: relative;
+}
+
+.ta-loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--admin-panel) / 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Spinner */
+.ta-spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top-color: rgb(var(--admin-success));
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

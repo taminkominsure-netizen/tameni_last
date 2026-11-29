@@ -1,0 +1,134 @@
+/* ============================================================
+   Tabler Admin CSS — loaded in dashboard/layout/master.blade.php
+   ============================================================ */
+
+@import "@tabler/core/dist/css/tabler.min.css";
+
+/* ── RTL fine-tuning ─────────────────────────────────────────── */
+html[dir="rtl"] body {
+    direction: rtl;
+    background: #f8fafc;
+}
+
+html[dir="rtl"] .navbar-nav {
+    margin-right: 0;
+    margin-left: auto;
+}
+
+/* ── Sidebar on the RIGHT in RTL ───────────────────────────── */
+@media (min-width: 992px) {
+    html[dir="rtl"] .navbar-vertical {
+        left: auto;
+        right: 0;
+        border-left: none;
+        border-right: 0;
+    }
+
+    html[dir="rtl"] .navbar-vertical~.page-wrapper {
+        margin-left: 0;
+        margin-right: 15rem;
+    }
+}
+
+/* ── Header nav items (notifications, user) on the LEFT ──── */
+html[dir="rtl"] .navbar-expand-md .navbar-nav.flex-row {
+    margin-right: auto;
+    margin-left: 0;
+}
+
+html[dir="rtl"] .dropdown-menu-end {
+    right: auto;
+    left: 0;
+}
+
+/* ── Cairo font for Arabic ──────────────────────────────────── */
+body {
+    font-family: "Cairo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+
+/* ── Dark Sidebar Styles ────────────────────────────────────── */
+.navbar-vertical[data-bs-theme="dark"] .nav-link {
+    color: rgba(255, 255, 255, 0.7);
+    transition: all 0.2s ease;
+}
+
+.navbar-vertical[data-bs-theme="dark"] .nav-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.navbar-vertical[data-bs-theme="dark"] .nav-link.active {
+    color: #fff;
+    background: rgba(59, 130, 246, 0.3);
+    font-weight: 600;
+}
+
+.navbar-vertical[data-bs-theme="dark"] .nav-link-icon {
+    color: rgba(255, 255, 255, 0.5);
+    width: 20px;
+    text-align: center;
+}
+
+.navbar-vertical[data-bs-theme="dark"] .nav-link.active .nav-link-icon {
+    color: #60a5fa;
+}
+
+.navbar-vertical[data-bs-theme="dark"] .dropdown-item {
+    color: rgba(255, 255, 255, 0.65);
+    padding: 6px 16px;
+    font-size: 0.85rem;
+}
+
+.navbar-vertical[data-bs-theme="dark"] .dropdown-item:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* ── Badge on notification bell ─────────────────────────────── */
+.notification-badge {
+    position: absolute;
+    top: -2px;
+    right: -6px;
+    font-size: 0.65rem;
+    min-width: 1.1rem;
+    padding: 0.15rem 0.35rem;
+}
+
+/* ── Smooth transitions ─────────────────────────────────────── */
+.card {
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+/* ── Table hover enhancement ────────────────────────────────── */
+.table-hover tbody tr:hover {
+    background-color: rgba(59, 130, 246, 0.04);
+}
+
+.table-hover tbody tr.table-active {
+    background-color: rgba(59, 130, 246, 0.08);
+}
+
+/* ── Pagination styling ─────────────────────────────────────── */
+.card-footer .pagination {
+    margin-bottom: 0;
+}
+
+.page-link {
+    border-radius: 6px !important;
+    margin: 0 2px;
+    font-size: 0.85rem;
+}
+
+/* ── Scrollbar for dark sidebar ─────────────────────────────── */
+.navbar-vertical::-webkit-scrollbar {
+    width: 4px;
+}
+
+.navbar-vertical::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.navbar-vertical::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+}

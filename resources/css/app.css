@@ -1,0 +1,8 @@
+/* Admin UI Design System */
+@import "./admin-tokens.css";
+@import "./admin-utilities.css";
+
+/* Tailwind CSS */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

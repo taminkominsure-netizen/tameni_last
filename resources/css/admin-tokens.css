@@ -1,0 +1,49 @@
+/**
+ * Admin UI Design Tokens
+ * Dark Glass Theme - تأمين المركبات
+ */
+
+:root {
+  /* Background Colors */
+  --admin-bg: 11 18 32;           /* #0b1220 - Main background */
+  --admin-panel: 17 24 39;        /* #111827 - Panel background */
+  --admin-panel-2: 15 23 42;      /* #0f172a - Secondary panel */
+  --admin-border: 31 41 55;       /* #1f2937 - Border color */
+
+  /* Text Colors */
+  --admin-text: 226 232 240;      /* slate-200 - Primary text */
+  --admin-text-muted: 148 163 184; /* slate-400 - Muted text */
+
+  /* Brand Colors */
+  --admin-success: 16 185 129;    /* emerald-500 */
+  --admin-warning: 245 158 11;    /* amber-500 */
+  --admin-danger: 239 68 68;      /* red-500 */
+  --admin-info: 56 189 248;       /* sky-400 */
+  --admin-purple: 139 92 246;     /* violet-500 */
+  --admin-indigo: 99 102 241;     /* indigo-500 */
+  --admin-cyan: 34 211 238;       /* cyan-400 */
+
+  /* Effects */
+  --admin-blur: 10px;
+  --admin-radius: 16px;
+  --admin-radius-lg: 24px;
+  --admin-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --admin-shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.55);
+
+  /* Transitions */
+  --admin-transition: 0.15s ease;
+}
+
+/* Base Admin UI Container */
+.admin-ui {
+  background: rgb(var(--admin-bg));
+  color: rgb(var(--admin-text));
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Cairo', sans-serif;
+}
+
+/* RTL Support */
+[dir="rtl"] .admin-ui {
+  direction: rtl;
+  text-align: right;
+}

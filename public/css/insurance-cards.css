@@ -1,0 +1,442 @@
+/* تحسينات بطاقات أسعار التأمين */
+
+/* حاوية البطاقات */
+.insurance-cards-container {
+    padding: 20px 0;
+}
+
+/* البطاقة نفسها */
+.insurance-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    border: 2px solid transparent;
+    animation: fadeInUp 0.6s ease-out;
+    margin-bottom: 20px;
+}
+
+.insurance-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 50px rgba(76, 180, 86, 0.2);
+    border-color: #76b456;
+}
+
+/* شارة "الأكثر شعبية" */
+.insurance-card.popular::before {
+    content: "الأكثر شعبية";
+    position: absolute;
+    top: 20px;
+    right: -35px;
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    color: #000;
+    padding: 8px 50px;
+    font-size: 13px;
+    font-weight: 700;
+    transform: rotate(45deg);
+    box-shadow: 0 4px 10px rgba(255, 165, 0, 0.3);
+    z-index: 10;
+    letter-spacing: 0.5px;
+}
+
+/* شارة "موصى به" */
+.insurance-card.recommended::before {
+    content: "موصى به";
+    position: absolute;
+    top: 20px;
+    right: -35px;
+    background: linear-gradient(135deg, #76b456 0%, #588739 100%);
+    color: #fff;
+    padding: 8px 50px;
+    font-size: 13px;
+    font-weight: 700;
+    transform: rotate(45deg);
+    box-shadow: 0 4px 10px rgba(118, 180, 86, 0.4);
+    z-index: 10;
+    letter-spacing: 0.5px;
+}
+
+/* هيدر البطاقة - الشعار */
+.insurance-card-header {
+    padding: 30px 20px 20px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
+    border-bottom: 3px solid #f0f2f5;
+    position: relative;
+}
+
+.insurance-card-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border-radius: 15px;
+    padding: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.insurance-card:hover .insurance-card-logo {
+    transform: scale(1.05);
+    box-shadow: 0 8px 25px rgba(76, 180, 86, 0.15);
+}
+
+.insurance-card-logo img {
+    width: 100%;
+    max-width: 160px;
+    height: 160px;
+    object-fit: contain;
+    transition: all 0.3s ease;
+}
+
+/* السعر */
+.insurance-card-price {
+    text-align: center;
+    margin-top: 20px;
+    padding: 15px 0;
+    background: linear-gradient(135deg, #76b456 0%, #588739 100%);
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(118, 180, 86, 0.3);
+    transition: all 0.3s ease;
+}
+
+.insurance-card:hover .insurance-card-price {
+    box-shadow: 0 8px 30px rgba(118, 180, 86, 0.5);
+    transform: scale(1.02);
+}
+
+.insurance-card-price .price-value {
+    font-size: 38px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    direction: rtl;
+}
+
+.insurance-card-price .price-currency {
+    font-size: 16px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.95);
+    margin-right: 5px;
+}
+
+/* محتوى البطاقة */
+.insurance-card-body {
+    padding: 25px;
+}
+
+.insurance-card-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 10px;
+    text-align: center;
+    position: relative;
+    padding-bottom: 12px;
+}
+
+.insurance-card-title::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #76b456, transparent);
+    border-radius: 2px;
+}
+
+.insurance-card-subtitle {
+    font-size: 15px;
+    font-weight: 600;
+    color: #76b456;
+    margin: 20px 0 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.insurance-card-subtitle::before {
+    content: "✓";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: linear-gradient(135deg, #76b456 0%, #588739 100%);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* قائمة المميزات */
+.insurance-features-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.insurance-features-list li {
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f2f5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    color: #5a6c7d;
+    transition: all 0.3s ease;
+    position: relative;
+    padding-right: 30px;
+}
+
+.insurance-features-list li:last-child {
+    border-bottom: none;
+}
+
+.insurance-features-list li::before {
+    content: "✓";
+    position: absolute;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    color: #76b456;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.3s ease;
+}
+
+.insurance-card:hover .insurance-features-list li::before {
+    background: linear-gradient(135deg, #76b456 0%, #588739 100%);
+    color: #fff;
+    transform: rotateY(360deg);
+}
+
+.insurance-features-list li:hover {
+    color: #2c3e50;
+    padding-right: 35px;
+}
+
+/* زر الاختيار */
+.insurance-card-footer {
+    padding: 20px 25px 30px;
+}
+
+.btn-choose-service {
+    width: 100%;
+    padding: 16px 30px;
+    font-size: 18px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #76b456 0%, #588739 100%);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(118, 180, 86, 0.3);
+    letter-spacing: 0.5px;
+}
+
+.btn-choose-service::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.btn-choose-service:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn-choose-service:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 12px 35px rgba(118, 180, 86, 0.5);
+    background: linear-gradient(135deg, #588739 0%, #76b456 100%);
+}
+
+.btn-choose-service:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+/* تأثير التحميل */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* تأخير الأنيميشن للبطاقات */
+.insurance-card:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.insurance-card:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.insurance-card:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.insurance-card:nth-child(4) {
+    animation-delay: 0.4s;
+}
+
+.insurance-card:nth-child(5) {
+    animation-delay: 0.5s;
+}
+
+.insurance-card:nth-child(6) {
+    animation-delay: 0.6s;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .insurance-card-price .price-value {
+        font-size: 32px;
+    }
+
+    .insurance-card-logo img {
+        max-width: 120px;
+        height: 120px;
+    }
+
+    .insurance-card-title {
+        font-size: 19px;
+    }
+
+    .insurance-features-list li {
+        font-size: 14px;
+    }
+
+    .btn-choose-service {
+        font-size: 16px;
+        padding: 14px 25px;
+    }
+
+    .insurance-card.popular::before,
+    .insurance-card.recommended::before {
+        font-size: 11px;
+        padding: 6px 40px;
+        top: 15px;
+        right: -40px;
+    }
+}
+
+@media (max-width: 576px) {
+    .insurance-card {
+        margin-bottom: 30px;
+    }
+
+    .insurance-card-header {
+        padding: 20px 15px 15px;
+    }
+
+    .insurance-card-body {
+        padding: 20px;
+    }
+
+    .insurance-card-footer {
+        padding: 15px 20px 25px;
+    }
+}
+
+/* تأثير Pulse للبطاقة الموصى بها */
+@keyframes pulse {
+    0% {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+    50% {
+        box-shadow: 0 15px 40px rgba(118, 180, 86, 0.25);
+    }
+    100% {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+}
+
+.insurance-card.recommended {
+    animation: pulse 3s infinite;
+}
+
+/* أيقونة التحميل عند الضغط على الزر */
+.btn-choose-service.loading::after {
+    content: "";
+    position: absolute;
+    right: 20px;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top: 2px solid #fff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* Badge للخصومات */
+.discount-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: #fff;
+    padding: 8px 15px;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.discount-badge::before {
+    content: "🔥";
+    font-size: 14px;
+}
+
+/* عداد المميزات */
+.features-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, #76b456 0%, #588739 100%);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 700;
+    margin-right: 5px;
+}
