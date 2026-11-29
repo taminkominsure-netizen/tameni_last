@@ -4,9 +4,6 @@ namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Database\Seeders\UserSeeder;
-use Database\Seeders\MobileCompanySeeder;
-use Symfony\Component\HttpKernel\DependencyInjection\ServicesResetter;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,17 +12,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        \App\Models\User::factory(10)->create();
-
-        $this->call(
-            [
-                SettingSeeder::class,
-                UserSeeder::class,
-                MobileCompanySeeder::class,
-                ServiceSeeder::class,
-                FeatureSeeder::class,
-                AddonSeeder::class,
-            ]
-        );
+        $this->call([
+            InitialSeeder::class,
+            InsuranceSeeder::class,
+        ]);
     }
 }

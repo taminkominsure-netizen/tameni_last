@@ -4,7 +4,6 @@ namespace App\Console;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
-use Illuminate\Support\Facades\Log;
 
 class Kernel extends ConsoleKernel
 {
@@ -13,16 +12,10 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // Clean up old client sessions daily at 2 AM
-        $schedule->command('sessions:cleanup')
-            ->dailyAt('02:00')
-            ->withoutOverlapping()
-            ->onSuccess(function () {
-                Log::info('Scheduled cleanup: Sessions cleaned successfully');
-            })
-            ->onFailure(function () {
-                Log::error('Scheduled cleanup: Failed to clean sessions');
-            });
+        // $schedule->command('inspire')->hourly();
+        
+        // Clean up visitor sessions older than 3 days (daily at 02:00 AM)
+        $schedule->command('visitors:cleanup --days=3')->dailyAt('02:00');
     }
 
     /**
@@ -30,7 +23,7 @@ class Kernel extends ConsoleKernel
      */
     protected function commands(): void
     {
-        $this->load(__DIR__ . '/Commands');
+        $this->load(__DIR__.'/Commands');
 
         require base_path('routes/console.php');
     }

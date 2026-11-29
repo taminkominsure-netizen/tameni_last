@@ -1,0 +1,463 @@
+<?php
+
+namespace App\Filament\Resources;
+
+use App\Filament\Resources\InsuranceRequestResource\Pages;
+use App\Models\InsuranceRequest;
+use App\Models\Insurance;
+use Filament\Forms;
+use Filament\Forms\Form;
+use Filament\Resources\Resource;
+use Filament\Tables;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Auth;
+
+class InsuranceRequestResource extends Resource
+{
+    protected static ?string $model = InsuranceRequest::class;
+
+    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+
+    protected static ?string $navigationLabel = 'طلبات التأمين';
+
+    protected static ?string $modelLabel = 'طلب تأمين';
+
+    protected static ?string $pluralModelLabel = 'طلبات التأمين';
+
+    protected static ?string $navigationGroup = 'إدارة التأمين';
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $recordTitleAttribute = 'full_name';
+
+    public static function form(Form $form): Form
+    {
+        return $form
+            ->schema([
+                Forms\Components\Section::make('معلومات الطلب الأساسية')
+                    ->schema([
+                        Forms\Components\Grid::make(3)
+                            ->schema([
+                                Forms\Components\TextInput::make('identity_number')
+                                    ->label('رقم الهوية')
+                                    ->required()
+                                    ->numeric()
+                                    ->maxLength(10),
+
+                                Forms\Components\TextInput::make('full_name')
+                                    ->label('الاسم الكامل')
+                                    ->maxLength(191),
+
+                                Forms\Components\TextInput::make('phone')
+                                    ->label('رقم الجوال')
+                                    ->tel()
+                                    ->maxLength(191),
+                            ]),
+
+                        Forms\Components\Grid::make(3)
+                            ->schema([
+                                Forms\Components\Select::make('insurance_id')
+                                    ->label('باقة التأمين')
+                                    ->relationship('insurance', 'id')
+                                    ->getOptionLabelFromRecordUsing(fn ($record) => "باقة #{$record->id} - " . ($record->insurance_type == 1 ? 'ضد الغير' : 'شامل') . " - {$record->price} ريال")
+                                    ->searchable()
+                                    ->preload(),
+
+                                Forms\Components\Select::make('insurance_type')
+                                    ->label('نوع التأمين')
+                                    ->options([
+                                        1 => 'ضد الغير',
+                                        2 => 'شامل',
+                                    ])
+                                    ->native(false),
+
+                                Forms\Components\Select::make('request_status')
+                                    ->label('حالة الطلب')
+                                    ->options([
+                                        'pending' => 'قيد الانتظار',
+                                        'approved' => 'مُوافق عليه',
+                                        'rejected' => 'مرفوض',
+                                        'completed' => 'مكتمل',
+                                    ])
+                                    ->required()
+                                    ->native(false)
+                                    ->default('pending'),
+                            ]),
+                    ]),
+
+                Forms\Components\Section::make('معلومات المركبة')
+                    ->schema([
+                        Forms\Components\Grid::make(3)
+                            ->schema([
+                                Forms\Components\TextInput::make('vehicle_type')
+                                    ->label('نوع المركبة')
+                                    ->maxLength(191),
+
+                                Forms\Components\TextInput::make('vehicle_model')
+                                    ->label('طراز المركبة')
+                                    ->maxLength(191),
+
+                                Forms\Components\TextInput::make('manufacturing_year')
+                                    ->label('سنة الصنع')
+                                    ->numeric(),
+                            ]),
+
+                        Forms\Components\Grid::make(2)
+                            ->schema([
+                                Forms\Components\TextInput::make('car_estimated_value')
+                                    ->label('القيمة التقديرية')
+                                    ->numeric()
+                                    ->prefix('﷼'),
+
+                                Forms\Components\DatePicker::make('document_start_date')
+                                    ->label('تاريخ بداية الوثيقة'),
+                            ]),
+                    ])
+                    ->collapsible(),
+
+                Forms\Components\Section::make('معلومات الموافقة')
+                    ->schema([
+                        Forms\Components\Grid::make(3)
+                            ->schema([
+                                Forms\Components\Select::make('approval_status')
+                                    ->label('حالة الموافقة')
+                                    ->options([
+                                        0 => 'في الانتظار',
+                                        1 => 'تمت الموافقة',
+                                        2 => 'مرفوض',
+                                    ])
+                                    ->required()
+                                    ->default(0)
+                                    ->native(false),
+
+                                Forms\Components\Select::make('approved_by')
+                                    ->label('تمت الموافقة بواسطة')
+                                    ->relationship('approvedBy', 'name')
+                                    ->searchable()
+                                    ->preload(),
+
+                                Forms\Components\DateTimePicker::make('approved_at')
+                                    ->label('تاريخ الموافقة'),
+                            ]),
+
+                        Forms\Components\Textarea::make('rejection_reason')
+                            ->label('سبب الرفض')
+                            ->rows(3)
+                            ->columnSpanFull(),
+                    ])
+                    ->collapsible(),
+
+                Forms\Components\Section::make('معلومات إضافية')
+                    ->schema([
+                        Forms\Components\Grid::make(3)
+                            ->schema([
+                                Forms\Components\TextInput::make('user_ip')
+                                    ->label('عنوان IP')
+                                    ->maxLength(45),
+
+                                Forms\Components\TextInput::make('submission_count')
+                                    ->label('عدد المحاولات')
+                                    ->numeric()
+                                    ->default(0),
+
+                                Forms\Components\Toggle::make('is_active')
+                                    ->label('نشط')
+                                    ->default(true),
+                            ]),
+
+                        Forms\Components\Grid::make(2)
+                            ->schema([
+                                Forms\Components\DateTimePicker::make('first_submission_at')
+                                    ->label('أول محاولة'),
+
+                                Forms\Components\DateTimePicker::make('last_submission_at')
+                                    ->label('آخر محاولة'),
+                            ]),
+                    ])
+                    ->collapsible()
+                    ->collapsed(),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                Tables\Columns\TextColumn::make('id')
+                    ->label('الرقم')
+                    ->sortable()
+                    ->searchable(),
+
+                Tables\Columns\TextColumn::make('identity_number')
+                    ->label('رقم الهوية')
+                    ->searchable()
+                    ->copyable()
+                    ->icon('heroicon-m-identification'),
+
+                Tables\Columns\TextColumn::make('full_name')
+                    ->label('الاسم')
+                    ->searchable()
+                    ->icon('heroicon-m-user')
+                    ->limit(30),
+
+                Tables\Columns\TextColumn::make('phone')
+                    ->label('الجوال')
+                    ->searchable()
+                    ->icon('heroicon-m-phone')
+                    ->copyable(),
+
+                Tables\Columns\TextColumn::make('insurance.insurance_type')
+                    ->label('نوع التأمين')
+                    ->badge()
+                    ->color(fn ($state) => match ($state) {
+                        1 => 'warning',
+                        2 => 'success',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn ($state) => match ($state) {
+                        1 => 'ضد الغير',
+                        2 => 'شامل',
+                        default => '-',
+                    }),
+
+                Tables\Columns\TextColumn::make('request_status')
+                    ->label('حالة الطلب')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'pending' => 'warning',
+                        'approved' => 'success',
+                        'rejected' => 'danger',
+                        'completed' => 'info',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'pending' => 'قيد الانتظار',
+                        'approved' => 'مُوافق عليه',
+                        'rejected' => 'مرفوض',
+                        'completed' => 'مكتمل',
+                        default => 'غير معروف',
+                    }),
+
+                Tables\Columns\IconColumn::make('is_active')
+                    ->label('نشط')
+                    ->boolean(),
+
+                Tables\Columns\TextColumn::make('submission_count')
+                    ->label('المحاولات')
+                    ->badge()
+                    ->color('info'),
+
+                Tables\Columns\TextColumn::make('created_at')
+                    ->label('تاريخ الإنشاء')
+                    ->dateTime('d/m/Y H:i')
+                    ->sortable(),
+
+                Tables\Columns\TextColumn::make('approved_at')
+                    ->label('تاريخ الموافقة')
+                    ->dateTime('d/m/Y H:i')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->defaultSort('created_at', 'desc')
+            ->filters([
+                Tables\Filters\SelectFilter::make('request_status')
+                    ->label('حالة الطلب')
+                    ->options([
+                        'pending' => 'قيد الانتظار',
+                        'approved' => 'مُوافق عليه',
+                        'rejected' => 'مرفوض',
+                        'completed' => 'مكتمل',
+                    ])
+                    ->native(false),
+
+                Tables\Filters\SelectFilter::make('approval_status')
+                    ->label('حالة الموافقة')
+                    ->options([
+                        0 => 'في الانتظار',
+                        1 => 'تمت الموافقة',
+                        2 => 'مرفوض',
+                    ])
+                    ->native(false),
+
+                Tables\Filters\SelectFilter::make('insurance_type')
+                    ->label('نوع التأمين')
+                    ->relationship('insurance', 'insurance_type')
+                    ->options([
+                        1 => 'ضد الغير',
+                        2 => 'شامل',
+                    ])
+                    ->native(false),
+
+                Tables\Filters\TrashedFilter::make()
+                    ->label('المحذوفات'),
+            ])
+            ->actions([
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\ViewAction::make()
+                        ->label('عرض'),
+
+                    Tables\Actions\Action::make('approve')
+                        ->label('موافقة')
+                        ->icon('heroicon-o-check-circle')
+                        ->color('success')
+                        ->requiresConfirmation()
+                        ->modalHeading('الموافقة على الطلب')
+                        ->modalDescription('هل أنت متأكد من الموافقة على هذا الطلب؟')
+                        ->modalSubmitActionLabel('موافقة')
+                        ->form([
+                            Forms\Components\Textarea::make('admin_note')
+                                ->label('ملاحظات الإدارة')
+                                ->rows(3),
+                        ])
+                        ->action(function (InsuranceRequest $record, array $data) {
+                            $record->update([
+                                'request_status' => 'approved',
+                                'approval_status' => 1,
+                                'approved_by' => Auth::id(),
+                                'approved_at' => now(),
+                            ]);
+
+                            // Broadcast Event (سنضيفه لاحقاً)
+                            // event(new InsuranceRequestApproved($record));
+
+                            Notification::make()
+                                ->success()
+                                ->title('تمت الموافقة')
+                                ->body("تمت الموافقة على طلب {$record->full_name}")
+                                ->send();
+                        })
+                        ->visible(fn (InsuranceRequest $record) => $record->request_status === 'pending'),
+
+                    Tables\Actions\Action::make('reject')
+                        ->label('رفض')
+                        ->icon('heroicon-o-x-circle')
+                        ->color('danger')
+                        ->requiresConfirmation()
+                        ->modalHeading('رفض الطلب')
+                        ->modalDescription('يرجى تحديد سبب الرفض')
+                        ->modalSubmitActionLabel('رفض')
+                        ->form([
+                            Forms\Components\Textarea::make('rejection_reason')
+                                ->label('سبب الرفض')
+                                ->required()
+                                ->rows(3),
+                        ])
+                        ->action(function (InsuranceRequest $record, array $data) {
+                            $record->update([
+                                'request_status' => 'rejected',
+                                'approval_status' => 2,
+                                'rejection_reason' => $data['rejection_reason'],
+                                'rejected_at' => now(),
+                            ]);
+
+                            // Broadcast Event (سنضيفه لاحقاً)
+                            // event(new InsuranceRequestRejected($record));
+
+                            Notification::make()
+                                ->danger()
+                                ->title('تم الرفض')
+                                ->body("تم رفض طلب {$record->full_name}")
+                                ->send();
+                        })
+                        ->visible(fn (InsuranceRequest $record) => $record->request_status === 'pending'),
+
+                    Tables\Actions\Action::make('complete')
+                        ->label('اكتمل')
+                        ->icon('heroicon-o-check-badge')
+                        ->color('info')
+                        ->requiresConfirmation()
+                        ->action(function (InsuranceRequest $record) {
+                            $record->update([
+                                'request_status' => 'completed',
+                            ]);
+
+                            Notification::make()
+                                ->info()
+                                ->title('اكتمل الطلب')
+                                ->body("تم تعليم طلب {$record->full_name} كمكتمل")
+                                ->send();
+                        })
+                        ->visible(fn (InsuranceRequest $record) => $record->request_status === 'approved'),
+
+                    Tables\Actions\EditAction::make()
+                        ->label('تعديل'),
+
+                    Tables\Actions\DeleteAction::make()
+                        ->label('حذف'),
+                ]),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\BulkAction::make('approve_all')
+                        ->label('الموافقة على الكل')
+                        ->icon('heroicon-o-check-circle')
+                        ->color('success')
+                        ->requiresConfirmation()
+                        ->action(function ($records) {
+                            $records->each(function ($record) {
+                                if ($record->request_status === 'pending') {
+                                    $record->update([
+                                        'request_status' => 'approved',
+                                        'approval_status' => 1,
+                                        'approved_by' => Auth::id(),
+                                        'approved_at' => now(),
+                                    ]);
+                                }
+                            });
+
+                            Notification::make()
+                                ->success()
+                                ->title('تمت الموافقة')
+                                ->body('تمت الموافقة على الطلبات المحددة')
+                                ->send();
+                        }),
+
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->label('حذف المحدد'),
+
+                    Tables\Actions\RestoreBulkAction::make()
+                        ->label('استعادة المحدد'),
+
+                    Tables\Actions\ForceDeleteBulkAction::make()
+                        ->label('حذف نهائي'),
+                ]),
+            ]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListInsuranceRequests::route('/'),
+            'create' => Pages\CreateInsuranceRequest::route('/create'),
+            'edit' => Pages\EditInsuranceRequest::route('/{record}/edit'),
+        ];
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->withoutGlobalScopes([
+                SoftDeletingScope::class,
+            ]);
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::where('request_status', 'pending')->count();
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+}

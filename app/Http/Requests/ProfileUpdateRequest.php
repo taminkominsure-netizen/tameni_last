@@ -9,37 +9,11 @@ use Illuminate\Validation\Rule;
 class ProfileUpdateRequest extends FormRequest
 {
     /**
-     * Prepare the data for validation.
-     * Sanitize inputs to prevent XSS attacks
+     * Determine if the user is authorized to make this request.
      */
-    protected function prepareForValidation(): void
+    public function authorize(): bool
     {
-        $this->merge([
-            'name' => $this->sanitizeInput($this->input('name')),
-            'email' => $this->sanitizeInput($this->input('email')),
-        ]);
-    }
-
-    /**
-     * Sanitize input to prevent XSS attacks
-     *
-     * @param string|null $value
-     * @return string|null
-     */
-    protected function sanitizeInput(?string $value): ?string
-    {
-        if (is_null($value)) {
-            return null;
-        }
-
-        // Strip HTML and PHP tags
-        $value = strip_tags($value);
-
-        // Remove any potential script tags that might have been encoded
-        $value = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $value);
-
-        // Trim whitespace
-        return trim($value);
+        return true;
     }
 
     /**
@@ -50,8 +24,8 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($this->user()->id)],
+            'name' => ['string', 'max:255'],
+            'email' => ['email', 'max:255', Rule::unique(User::class)->ignore(auth()->id())],
         ];
     }
 }

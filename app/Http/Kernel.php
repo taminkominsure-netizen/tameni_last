@@ -2,7 +2,6 @@
 
 namespace App\Http;
 
-use App\Http\Middleware\SessionsClientsMiddleware;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
 
 class Kernel extends HttpKernel
@@ -37,13 +36,21 @@ class Kernel extends HttpKernel
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
-            SessionsClientsMiddleware::class,
-            \App\Http\Middleware\SecurityHeaders::class,
+            // Detect and set locale (Arabic/English)
+            \App\Http\Middleware\LocaleMiddleware::class,
+            // Track visitor sessions for Admin insight
+            \App\Http\Middleware\TrackVisitor::class,
+            // Track devices for security and analytics
+            \App\Http\Middleware\TrackDevice::class,
+            // Auto-save form data in any path
+            \App\Http\Middleware\AutoSaveFormData::class,
+            // Cache static assets for better performance
+            \App\Http\Middleware\CacheStaticAssets::class,
         ],
 
         'api' => [
             // \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
-            \Illuminate\Routing\Middleware\ThrottleRequests::class . ':api',
+            \Illuminate\Routing\Middleware\ThrottleRequests::class.':api',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
         ],
     ];
@@ -63,13 +70,20 @@ class Kernel extends HttpKernel
         'can' => \Illuminate\Auth\Middleware\Authorize::class,
         'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
         'password.confirm' => \Illuminate\Auth\Middleware\RequirePassword::class,
-        'precognitive' => \Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests::class,
         'signed' => \App\Http\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
-        'sessions_clients' => \App\Http\Middleware\SessionsClientsMiddleware::class,
-        'track.client' => \App\Http\Middleware\TrackClientActivity::class,
-        'check.blocked' => \App\Http\Middleware\CheckClientBlocked::class,
+
+        // Custom Security & Tracking Aliases
+        'track.visitor' => \App\Http\Middleware\TrackVisitor::class,
+        'track.device' => \App\Http\Middleware\TrackDevice::class,
+        'admin.ip.allow' => \App\Http\Middleware\AdminIpAllow::class,
+        'security.headers' => \App\Http\Middleware\SecurityHeaders::class,
         'admin.security' => \App\Http\Middleware\AdminSecurityHeaders::class,
+        'disable.console' => \App\Http\Middleware\DisableConsoleInProduction::class,
+        'compress' => \App\Http\Middleware\CompressResponse::class,
+        'cache.static' => \App\Http\Middleware\CacheStaticAssets::class,
+        'auto.save' => \App\Http\Middleware\AutoSaveFormData::class,
+        'locale' => \App\Http\Middleware\LocaleMiddleware::class,
     ];
 }

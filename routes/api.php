@@ -2,7 +2,6 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\DashboardLiveController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,22 +20,86 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 /*
 |--------------------------------------------------------------------------
-| Dashboard Live API (Real-time Updates)
+| Device Tracking API Routes
 |--------------------------------------------------------------------------
-| Rate Limited: 60 requests per minute per user
-| Auth: Sanctum token required
+|
+| These routes handle client-side device tracking and visitor monitoring
+| - Heartbeat/ping for session updates
+| - Event tracking
+| - Session status checks for approval waiting
+|
 */
 
-Route::middleware(['auth:sanctum', 'throttle:60,1'])
-    ->prefix('dashboard')
-    ->group(function () {
+use App\Http\Controllers\Api\DeviceTrackingController;
 
-        // Live statistics for dashboard polling
-        Route::get('/live-stats', [DashboardLiveController::class, 'getLiveStats'])
-            ->name('api.dashboard.live-stats');
+// Public tracking endpoints (no auth required)
+Route::prefix('track')->group(function () {
+    // Heartbeat - update session activity
+    Route::post('/heartbeat', [DeviceTrackingController::class, 'heartbeat'])
+        ->name('api.track.heartbeat');
 
-        // Client details for dashboard
-        Route::get('/client/{id}', [DashboardLiveController::class, 'getClientDetails'])
-            ->name('api.dashboard.client-details');
-    });
+    // Track event - log visitor actions
+    Route::post('/event', [DeviceTrackingController::class, 'trackEvent'])
+        ->name('api.track.event');
 
+    // Get session status - check for admin decisions
+    Route::get('/status/{sid}', [DeviceTrackingController::class, 'getStatus'])
+        ->name('api.track.status');
+
+    // Ping - health check
+    Route::get('/ping', [DeviceTrackingController::class, 'ping'])
+        ->name('api.track.ping');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Realtime Forms API Routes
+|--------------------------------------------------------------------------
+|
+| These routes handle real-time form submissions with WebSocket broadcasting
+| - Contact form submissions
+| - Insurance quote form submissions
+| - Live notifications
+|
+*/
+
+use App\Http\Controllers\RealtimeFormController;
+
+Route::prefix('forms')->group(function () {
+    // Contact form submission
+    Route::post('/contact', [RealtimeFormController::class, 'submitContactForm'])
+        ->name('api.forms.contact');
+
+    // Insurance quote form submission
+    Route::post('/quote', [RealtimeFormController::class, 'submitQuoteForm'])
+        ->name('api.forms.quote');
+
+    // Broadcast notification to all clients
+    Route::post('/notify', [RealtimeFormController::class, 'broadcastNotification'])
+        ->name('api.forms.notify');
+});
+
+/*
+|--------------------------------------------------------------------------
+| WebSocket Testing API Routes
+|--------------------------------------------------------------------------
+|
+| These routes are for testing WebSocket/Reverb real-time functionality
+| - Test dashboard events
+| - Test payment events
+| - Test visitor tracking events
+|
+*/
+
+use App\Http\Controllers\API\TestWebSocketController;
+
+Route::prefix('test')->group(function () {
+    Route::post('/dashboard-event', [TestWebSocketController::class, 'testDashboard'])
+        ->name('api.test.dashboard');
+    
+    Route::post('/payment-event', [TestWebSocketController::class, 'testPayment'])
+        ->name('api.test.payment');
+    
+    Route::post('/visitor-event', [TestWebSocketController::class, 'testVisitor'])
+        ->name('api.test.visitor');
+});

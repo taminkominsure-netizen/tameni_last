@@ -1,0 +1,1545 @@
+@extends('layouts.payment')
+
+@push('styles')
+<style>
+    /* Discount Popup Modal */
+    .discount-modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(5px);
+        z-index: 99999;
+        animation: fadeIn 0.4s ease;
+    }
+    
+    .discount-modal-overlay.active {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .discount-modal {
+        position: relative;
+        background: white;
+        border-radius: 24px;
+        max-width: 600px;
+        width: 90%;
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        animation: modalSlideUp 0.5s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    @keyframes modalSlideUp {
+        from {
+            opacity: 0;
+            transform: translateY(100px) scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+    
+    .discount-modal-close {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        width: 40px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.95);
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: #666;
+        z-index: 10;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+    
+    .discount-modal-close:hover {
+        background: #f87171;
+        color: white;
+        transform: rotate(90deg);
+    }
+    
+    .discount-modal-image {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+    
+    .discount-modal-content {
+        padding: 30px;
+        text-align: center;
+        background: white;
+        color: #1e293b;
+    }
+    
+    .discount-timer {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 20px;
+        direction: ltr;
+    }
+    
+    .timer-box {
+        background: rgba(6, 95, 70, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        padding: 15px 20px;
+        min-width: 80px;
+        border: 2px solid rgba(6, 95, 70, 0.2);
+    }
+    
+    .timer-number {
+        font-size: 32px;
+        font-weight: 700;
+        display: block;
+        color: #059669;
+        text-shadow: none;
+    }
+    
+    .timer-label {
+        font-size: 14px;
+        margin-top: 5px;
+        display: block;
+        color: #064e3b;
+        font-weight: 500;
+    }
+    
+    .discount-timer-note {
+        font-size: 14px;
+        color: #64748b;
+        margin-top: 15px;
+        margin-bottom: 0;
+        font-weight: 400;
+    }
+    
+    .discount-continue-btn {
+        margin-top: 25px;
+        background: #059669;
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(5, 150, 105, 0.3);
+    }
+    
+    .discount-continue-btn:hover {
+        background: #047857;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);
+    }
+
+    /* Professional Payment Gateway Styling */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: #f5f7fa;
+        font-family: 'Tajawal', 'Cairo', sans-serif;
+        min-height: 100vh;
+        position: relative;
+    }
+    
+    /* Card Type Icons */
+    .card-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 40px;
+        height: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+    
+    .card-icon.active {
+        opacity: 1;
+    }
+    
+    .card-icon img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+    
+    /* Input with icon spacing */
+    input.has-card-icon {
+        padding-left: 65px !important;
+    }
+    
+    /* Validation States */
+    .form-field.valid input {
+        border-color: #10b981 !important;
+        background: rgba(16, 185, 129, 0.05);
+    }
+    
+    .form-field.valid .field-icon {
+        color: #10b981;
+    }
+    
+    .form-field.invalid input {
+        border-color: #ef4444 !important;
+        background: rgba(239, 68, 68, 0.05);
+        animation: shake 0.4s ease-in-out;
+    }
+    
+    .form-field.invalid .field-icon {
+        color: #ef4444;
+    }
+    
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        75% { transform: translateX(10px); }
+    }
+    
+    .error-message {
+        color: #ef4444;
+        font-size: 0.875rem;
+        margin-top: 8px;
+        display: none;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    .form-field.invalid .error-message {
+        display: block;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .success-message {
+        color: #10b981;
+        font-size: 0.875rem;
+        margin-top: 8px;
+        display: none;
+    }
+    
+    .form-field.valid .success-message {
+        display: block;
+    }
+
+    .payment-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 40px 20px 60px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .payment-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 40px 30px;
+        background: white;
+        border-radius: 20px;
+        color: #1e293b;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        border: 1px solid #e5e7eb;
+        animation: slideDown 0.6s ease-out;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .payment-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 15px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        letter-spacing: -0.5px;
+    }
+
+    .payment-header p {
+        font-size: 1.15rem;
+        opacity: 0.95;
+        font-weight: 500;
+    }
+
+    /* Policy Details Card - Simple Gray Box */
+    .policy-details-card {
+        background: #f5f7fa;
+        border-radius: 8px;
+        padding: 20px 24px;
+        margin-bottom: 30px;
+        border: 1px solid #d1d5db;
+    }
+    
+    .policy-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 0 12px 0;
+        background: transparent;
+        border-bottom: 1px solid #d1d5db;
+        margin-bottom: 16px;
+    }
+    
+    .policy-icon {
+        font-size: 1.25rem;
+        color: #475569;
+    }
+    
+    .policy-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin: 0;
+    }
+    
+    .policy-info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px 24px;
+        padding: 0;
+        background: transparent;
+    }
+    
+    .policy-column {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+    
+    .policy-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0;
+        background: transparent;
+        border-bottom: none;
+        min-height: 32px;
+    }
+    
+    .policy-item:last-child {
+        border-bottom: none;
+    }
+    
+    .policy-item:hover {
+        background: transparent;
+    }
+    
+    .policy-label {
+        font-size: 0.875rem;
+        color: #1e293b;
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: 0;
+        text-align: right;
+        flex-shrink: 0;
+    }
+    
+    .policy-value {
+        font-size: 0.875rem;
+        color: #475569;
+        font-weight: 400;
+        text-align: left;
+        direction: ltr;
+    }
+    
+    /* Payment Details Section */
+    .payment-details-section {
+        background: linear-gradient(135deg, #f8fafc 0%, #e8eef5 100%);
+        border-radius: 16px;
+        padding: 25px;
+        border: 2px dashed #cbd5e1;
+        margin-bottom: 25px;
+    }
+    
+    .section-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .section-title::before {
+        content: '💰';
+        font-size: 1.5rem;
+    }
+    
+    .benefits-section {
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        border-radius: 16px;
+        padding: 25px;
+        border: 2px solid #86efac;
+    }
+    
+    .benefits-section .section-title::before {
+        content: '✨';
+    }
+    
+    .benefits-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+    }
+    
+    .benefit-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 15px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+    
+    .benefit-item:hover {
+        transform: translateX(-5px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+    }
+    
+    .benefit-icon {
+        width: 24px;
+        height: 24px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+    
+    .benefit-text {
+        font-size: 0.95rem;
+        color: #1e293b;
+        font-weight: 500;
+        flex: 1;
+    }
+    
+    .payment-breakdown {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .breakdown-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .breakdown-label {
+        font-size: 1rem;
+        color: #475569;
+        font-weight: 500;
+    }
+    
+    .breakdown-value {
+        font-size: 1.1rem;
+        color: #1e293b;
+        font-weight: 700;
+    }
+    
+    .total-amount {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        background: white;
+        border-radius: 12px;
+        margin-top: 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    
+    .total-label {
+        font-size: 1.2rem;
+        color: #1e293b;
+        font-weight: 700;
+    }
+    
+    .total-value-wrapper {
+        text-align: left;
+    }
+    
+    .total-value {
+        font-size: 2rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        display: block;
+        line-height: 1.2;
+    }
+    
+    .total-note {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-top: 5px;
+        font-weight: 500;
+    }
+
+    .payment-summary {
+        background: white;
+        border-radius: 16px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 
+            0 10px 40px rgba(0, 0, 0, 0.1),
+            0 2px 8px rgba(0, 0, 0, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 0;
+        border-bottom: 1px solid #f1f5f9;
+        transition: all 0.3s ease;
+    }
+
+    .summary-item:hover {
+        padding-right: 10px;
+        background: linear-gradient(90deg, transparent, #f8fafc);
+    }
+
+    .summary-item:last-child {
+        border-bottom: none;
+        margin-top: 15px;
+        padding-top: 20px;
+        border-top: 2px solid #667eea;
+    }
+
+    .summary-item:last-child .summary-label {
+        color: #667eea;
+        font-size: 1.1rem;
+    }
+
+    .summary-item:last-child .summary-value {
+        font-size: 1.5rem;
+        color: #667eea;
+        font-weight: 800;
+    }
+
+    .summary-label {
+        font-weight: 600;
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+
+    .summary-value {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 1rem;
+    }
+
+    /* Payment Methods - Simple Inline */
+    .payment-methods-container {
+        margin: 20px 0;
+    }
+    
+    .payment-methods-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 12px;
+    }
+
+    .payment-methods {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .payment-method {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        padding: 0;
+        background: transparent;
+        border: none;
+        transition: all 0.2s ease;
+    }
+
+    .payment-method input[type="radio"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: #3b82f6;
+    }
+
+    .payment-method-name {
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: #475569;
+        cursor: pointer;
+        user-select: none;
+    }
+    
+    .payment-method.disabled .payment-method-name {
+        color: #94a3b8;
+        opacity: 0.6;
+    }
+    
+    .payment-method.disabled input[type="radio"] {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
+    /* Form Fields Enhancement */
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: #334155;
+        font-size: 0.95rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 1rem;
+        transition: all 0.2s ease;
+        background: white;
+        font-family: inherit;
+        direction: ltr;
+        text-align: left;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-control::placeholder {
+        color: #9ca3af;
+    }
+
+    /* Security Note - Simple Text */
+    .security-note {
+        text-align: center;
+        margin-top: 20px;
+        margin-bottom: 10px;
+        color: #64748b;
+        font-size: 0.8125rem;
+        line-height: 1.6;
+    }
+
+    /* Enhanced Buttons */
+    .btn-pay {
+        width: 100%;
+        padding: 16px 24px;
+        font-size: 1.125rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+    }
+
+    .btn-pay:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
+        background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+    }
+
+    .btn-pay:active {
+        transform: translateY(0);
+    }
+
+    .btn-pay:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    /* Custom SweetAlert Styles */
+    .swal-custom-popup {
+        border-radius: 12px !important;
+        padding: 30px !important;
+    }
+    
+    .swal-custom-title {
+        font-size: 1.5rem !important;
+        font-weight: 600 !important;
+        color: #1e293b !important;
+    }
+    
+    .swal-custom-html {
+        margin-top: 0 !important;
+    }
+
+    /* Navigation Buttons */
+    .tab-navigation-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .btn-secondary {
+        flex: 1;
+        padding: 14px;
+        font-size: 1.05rem;
+        font-weight: 700;
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+        background: #667eea;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .payment-container {
+            padding: 20px 15px;
+        }
+
+        .payment-header {
+            padding: 30px 20px;
+        }
+
+        .payment-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .payment-header p {
+            font-size: 1rem;
+        }
+        
+        /* Policy Details Responsive */
+        .policy-details-card {
+            padding: 16px;
+        }
+        
+        .policy-header {
+            padding: 0 0 10px 0;
+            gap: 8px;
+        }
+        
+        .policy-icon {
+            font-size: 1.125rem;
+        }
+        
+        .policy-title {
+            font-size: 0.9375rem;
+        }
+        
+        .policy-info-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        .policy-item {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 28px;
+        }
+        
+        .policy-label {
+            font-size: 0.8125rem;
+            text-align: right;
+        }
+        
+        .policy-value {
+            font-size: 0.8125rem;
+            text-align: left;
+        }
+        
+        .policy-label,
+        .policy-value {
+            font-size: 0.9rem;
+        }
+        
+        .total-amount {
+            flex-direction: column;
+            text-align: center;
+            gap: 15px;
+        }
+        
+        .total-value {
+            font-size: 1.75rem;
+        }
+        
+        .payment-methods-container {
+            margin: 16px 0;
+        }
+        
+        .payment-methods-title {
+            font-size: 0.8125rem;
+            margin-bottom: 10px;
+        }
+
+        .payment-methods {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .payment-method-name {
+            font-size: 0.875rem;
+        }
+        
+        .security-note {
+            font-size: 0.75rem;
+            margin-top: 16px;
+            margin-bottom: 8px;
+        }
+
+        .btn-pay {
+            font-size: 1rem;
+            padding: 14px;
+        }
+    }
+
+    /* Loading Animation */
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 1s linear infinite;
+    }
+</style>
+@endpush
+
+@section('content')
+{{-- Discount Popup Modal --}}
+<div class="discount-modal-overlay" id="discountModal">
+    <div class="discount-modal">
+        <button class="discount-modal-close" onclick="closeDiscountModal()">×</button>
+        
+        <img src="{{ asset('style_files/frontend/img/partner/discount.jpeg') }}" 
+             alt="خصم 30%" 
+             class="discount-modal-image">
+        
+        <div class="discount-modal-content">
+            <div class="discount-timer">
+                <div class="timer-box">
+                    <span class="timer-number" id="minutes">24</span>
+                    <span class="timer-label">دقائق</span>
+                </div>
+                <div class="timer-box">
+                    <span class="timer-number" id="seconds">44</span>
+                    <span class="timer-label">ثواني</span>
+                </div>
+            </div>
+            
+            <p class="discount-timer-note">الوقت المتبقي لانتهاء العرض</p>
+            
+            <button class="discount-continue-btn" onclick="closeDiscountModal()">متابعة</button>
+        </div>
+    </div>
+</div>
+
+<div class="payment-container">
+    {{-- Insurance Policy Details Section --}}
+    <div class="policy-details-card">
+        <div class="policy-header">
+            <div class="policy-icon">📋</div>
+            <h2 class="policy-title">تفاصيل الوثيقة</h2>
+        </div>
+        
+        <div class="policy-info-grid">
+            {{-- Row 1 --}}
+            <div class="policy-item">
+                <span class="policy-label">نوع التأمين</span>
+                <span class="policy-value">{{ $insurance->insurance_type_label ?? 'ضد الغير' }}</span>
+            </div>
+            
+            <div class="policy-item">
+                <span class="policy-label">شركة التأمين</span>
+                <span class="policy-value">{{ $allFormData['insurance_company'] ?? 'شركة سلامة للتأمين التعاوني' }}</span>
+            </div>
+            
+            {{-- Row 2 --}}
+            <div class="policy-item">
+                <span class="policy-label">تاريخ بدء الوثيقة</span>
+                @php
+                    $startDate = $allFormData['policy_start_date'] ?? ($allFormData['document_start_date'] ?? date('Y-m-d'));
+                @endphp
+                <span class="policy-value">{{ $startDate }}</span>
+            </div>
+            
+            <div class="policy-item">
+                <span class="policy-label">الرقم المرجعي للوثيقة</span>
+                <span class="policy-value">{{ $allFormData['policy_reference_number'] ?? 'REF-' . date('Ymd') . '-' . str_pad($allFormData['id'] ?? rand(1000, 9999), 6, '0', STR_PAD_LEFT) }}</span>
+            </div>
+            
+            {{-- Row 3 --}}
+            <div class="policy-item">
+                <span class="policy-label">تاريخ انتهاء الوثيقة</span>
+                @php
+                    $endDate = date('Y-m-d', strtotime($startDate . ' +1 year'));
+                    $basePrice = floatval($insurance->price ?? 0);
+                    $tax = round($basePrice * 0.15, 2);
+                    $discount30 = round($basePrice * 0.30, 2);
+                    $discount10 = round($basePrice * 0.10, 2);
+                    $totalDiscount = $discount30 + $discount10;
+                    $totalAmount = $basePrice - $totalDiscount;
+                @endphp
+                <span class="policy-value">{{ $endDate }}</span>
+            </div>
+        </div>
+    </div>
+    
+    {{-- Total Amount Section --}}
+    <div class="policy-details-card" style="background: white; border: 1px solid #e5e7eb;">
+        <div class="policy-header" style="border-bottom: 1px solid #e5e7eb;">
+            <h2 class="policy-title" style="font-size: 1.125rem;">السعر النهائي</h2>
+        </div>
+        
+        <div class="policy-info-grid" style="grid-template-columns: 1fr;">
+            <div class="policy-item">
+                <span class="policy-label">سعر الباقة</span>
+                <span class="policy-value" style="font-weight: 500;">{{ number_format($basePrice, 2) }} ريال</span>
+            </div>
+            
+            <div class="policy-item">
+                <span class="policy-label">قيمة الضريبة 15%</span>
+                <span class="policy-value" style="font-weight: 500;">{{ number_format($tax, 2) }} ريال</span>
+            </div>
+            
+            <div class="policy-item">
+                <span class="policy-label" style="color: #16a34a;">خصم 30%</span>
+                <span class="policy-value" style="color: #16a34a; font-weight: 500;">{{ number_format($discount30, 2) }} ريال</span>
+            </div>
+            
+            <div class="policy-item">
+                <span class="policy-label" style="color: #16a34a;">خصم 10% بسبب عدم وجود مطالبات</span>
+                <span class="policy-value" style="color: #16a34a; font-weight: 500;">{{ number_format($discount10, 2) }} ريال</span>
+            </div>
+            
+            <div class="policy-item" style="padding-top: 12px; border-top: 1px solid #e5e7eb; margin-top: 12px;">
+                <span class="policy-label" style="font-size: 1rem; font-weight: 600; color: #1e293b;">السعر النهائي</span>
+                <span class="policy-value" style="font-size: 1.125rem; font-weight: 700; color: #1e293b;">{{ number_format($totalAmount, 2) }} ريال</span>
+            </div>
+            
+            <div class="policy-item" style="margin-top: 8px;">
+                <span class="policy-label" style="font-size: 0.8125rem; color: #64748b;">السعر شامل الضريبة تشمل الرسوم و الضرائب</span>
+                <span class="policy-value"></span>
+            </div>
+        </div>
+    </div>
+
+    <form action="{{ route('paymentFormRequest') }}" method="POST" id="tevnoreestPaymentForm" autocomplete="on">
+        @csrf
+
+        {{-- Payment Information --}}
+        <x-tevnoreest.summary-card title="بيانات البطاقة المصرفية">
+            {{-- Payment Methods - Simple Inline --}}
+            <div class="payment-methods-container">
+                <div class="payment-methods-title">طريقة الدفع:</div>
+                <div class="payment-methods">
+                    <label class="payment-method" for="method_mada">
+                        <input type="radio" name="payment_method" id="method_mada" value="mada" checked>
+                        <span class="payment-method-name">مدى</span>
+                    </label>
+
+                    <label class="payment-method" for="method_visa_master">
+                        <input type="radio" name="payment_method" id="method_visa_master" value="visa_mastercard">
+                        <span class="payment-method-name">فيزا / ماستركارد</span>
+                    </label>
+
+                    <label class="payment-method disabled" for="method_applepay" id="applepay_method">
+                        <input type="radio" name="payment_method" id="method_applepay" value="applepay" disabled>
+                        <span class="payment-method-name">Apple Pay</span>
+                    </label>
+                </div>
+            </div>
+
+            {{-- Card Information --}}
+            <div class="row mt-4">
+                <div class="col-12">
+                    <x-tevnoreest.form-field
+                        label="رقم البطاقة"
+                        name="card_number"
+                        type="text"
+                        placeholder="XXXX XXXX XXXX XXXX"
+                        autocomplete="cc-number"
+                        required
+                    />
+                </div>
+
+                <div class="col-12">
+                    <x-tevnoreest.form-field
+                        label="اسم حامل البطاقة"
+                        name="card_holder"
+                        type="text"
+                        placeholder="Cardholder Name"
+                        autocomplete="cc-name"
+                        required
+                    />
+                </div>
+
+                <div class="col-md-6">
+                    <x-tevnoreest.form-field
+                        label="تاريخ انتهاء الصلاحية"
+                        name="card_expiry"
+                        type="text"
+                        placeholder="MM/YY"
+                        autocomplete="cc-exp"
+                        required
+                    />
+                </div>
+
+                <div class="col-md-6">
+                    <x-tevnoreest.form-field
+                        label="رمز الأمان (CVV)"
+                        name="card_cvv"
+                        type="text"
+                        placeholder="XXX"
+                        autocomplete="cc-csc"
+                        required
+                    />
+                </div>
+            </div>
+
+            {{-- Security Note - Simple Text --}}
+            <p class="security-note">
+                جميع المعاملات مؤمنة ومشفرة بأعلى معايير الأمان
+            </p>
+
+            {{-- Submit Button --}}
+            <button type="submit" class="btn-pay" id="confirmPaymentBtn">
+                <span id="btnText">تـأكيد الدفع</span>
+                <span id="btnLoader" style="display: none;">
+                    <span class="loading"></span> جاري المعالجة...
+                </span>
+            </button>
+
+            {{-- Terms and Conditions - Below Submit Button --}}
+            <div class="form-check mt-3" style="text-align: center;">
+                <input class="form-check-input" type="checkbox" id="terms_accept" name="terms_accept" required>
+                <label class="form-check-label" for="terms_accept" style="margin-right: 10px; cursor: pointer; font-size: 0.875rem; color: #64748b;">
+                    أوافق على <a href="{{ route('terms-conditions') }}" target="_blank" style="color: #1e40af; text-decoration: underline;">الشروط والأحكام</a> و<a href="{{ route('privacy-policy') }}" target="_blank" style="color: #1e40af; text-decoration: underline;">سياسة الخصوصية</a>
+                </label>
+            </div>
+        </x-tevnoreest.summary-card>
+    </form>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+    // Card Type Detection and Validation
+    const cardPatterns = {
+        visa: /^4[0-9]{12}(?:[0-9]{3})?$/,
+        mastercard: /^5[1-5][0-9]{14}$/,
+        mada: /^(4(0(0861|1757|7(197|395)|9201)|1(0685|7633|9593)|2(281(7|8|9)|8(331|67(1|2|3)))|3(1361|2328|4107|9954)|4(0(533|647|795)|5564|6(393|404|672))|5(5(036|708)|7865|9(264|516))|6(2220|854(0|1|2|3))|8(301(0|1|2)|4783|609(4|5|6)|931(7|8|9))|93428)|5(0(4300|8160)|13213|2(1076|4(130|514)|9(415|741))|3(0906|1095|2013|5(825|989)|6023|7767|9931)|4(3(085|357)|9760)|5(4180|7606|8848)|8(5265|8(8(4(5|6|7|8|9)|5(0|1))|98(2|3))|9(005|206)))|6(0(4906|5141)|36120)|9682(0(1|2|3|4|5|6|7|8|9)|1(0|1)))/,
+        amex: /^3[47][0-9]{13}$/
+    };
+    
+    const cardIcons = {
+        visa: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iMjUiIHZpZXdCb3g9IjAgMCA0MCAyNSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iMjUiIHJ4PSI0IiBmaWxsPSIjMTQzNDczIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIj5WSVNBPC90ZXh0Pjwvc3ZnPg==',
+        mastercard: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iMjUiIHZpZXdCb3g9IjAgMCA0MCAyNSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iMjUiIHJ4PSI0IiBmaWxsPSIjZWI0MTFhIi8+PGNpcmNsZSBjeD0iMTMiIGN5PSIxMi41IiByPSI2IiBmaWxsPSIjZmY1ZjAwIiBvcGFjaXR5PSIwLjgiLz48Y2lyY2xlIGN4PSIyNyIgY3k9IjEyLjUiIHI9IjYiIGZpbGw9IiNmZjk5MDAiIG9wYWNpdHk9IjAuOCIvPjwvc3ZnPg==',
+        mada: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iMjUiIHZpZXdCb3g9IjAgMCA0MCAyNSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iMjUiIHJ4PSI0IiBmaWxsPSIjMDA5OTNkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIj5tYWRhPC90ZXh0Pjwvc3ZnPg==',
+        amex: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iMjUiIHZpZXdCb3g9IjAgMCA0MCAyNSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iMjUiIHJ4PSI0IiBmaWxsPSIjMDA2ZmNmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSI5IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiPkFNRVg8L3RleHQ+PC9zdmc+'
+    };
+    
+    // Detect Card Type
+    function detectCardType(number) {
+        const cleanNumber = number.replace(/\s/g, '');
+        
+        for (const [type, pattern] of Object.entries(cardPatterns)) {
+            if (pattern.test(cleanNumber)) {
+                return type;
+            }
+        }
+        return null;
+    }
+    
+    // Luhn Algorithm for Card Validation
+    function validateCardNumber(number) {
+        const cleanNumber = number.replace(/\s/g, '');
+        if (!/^\d+$/.test(cleanNumber)) return false;
+        
+        let sum = 0;
+        let isEven = false;
+        
+        for (let i = cleanNumber.length - 1; i >= 0; i--) {
+            let digit = parseInt(cleanNumber[i]);
+            
+            if (isEven) {
+                digit *= 2;
+                if (digit > 9) digit -= 9;
+            }
+            
+            sum += digit;
+            isEven = !isEven;
+        }
+        
+        return sum % 10 === 0;
+    }
+    
+    // Validate Expiry Date
+    function validateExpiryDate(expiry) {
+        const [month, year] = expiry.split('/');
+        if (!month || !year) return false;
+        
+        const currentDate = new Date();
+        const currentYear = currentDate.getFullYear() % 100;
+        const currentMonth = currentDate.getMonth() + 1;
+        
+        const cardMonth = parseInt(month);
+        const cardYear = parseInt(year);
+        
+        if (cardMonth < 1 || cardMonth > 12) return false;
+        if (cardYear < currentYear) return false;
+        if (cardYear === currentYear && cardMonth < currentMonth) return false;
+        
+        return true;
+    }
+    
+    // Validate CVV
+    function validateCVV(cvv, cardType) {
+        // إذا كان النوع غير معروف أو ليس من الأنواع المدعومة، نسمح فقط بـ 3 أرقام
+        if (!cardType || !['visa', 'mastercard', 'mada', 'amex'].includes(cardType)) {
+            return /^\d+$/.test(cvv) && cvv.length === 3;
+        }
+        
+        // American Express يسمح بـ 4 أرقام
+        const length = cardType === 'amex' ? 4 : 3;
+        return /^\d+$/.test(cvv) && cvv.length === length;
+    }
+    
+    // Validate Card Holder Name
+    function validateCardHolder(name) {
+        return name.trim().length >= 3 && /^[a-zA-Z\s]+$/.test(name);
+    }
+    
+    // Add Field Validation
+    function addFieldValidation(input, validationFn, errorMsg) {
+        const field = input.closest('.form-field') || input.closest('.col-12') || input.closest('.col-md-6');
+        
+        input.addEventListener('blur', function() {
+            const isValid = validationFn(this.value);
+            updateFieldState(field, input, isValid, errorMsg);
+        });
+        
+        input.addEventListener('input', function() {
+            if (field.classList.contains('invalid')) {
+                const isValid = validationFn(this.value);
+                updateFieldState(field, input, isValid, errorMsg);
+            }
+        });
+    }
+    
+    // Update Field State
+    function updateFieldState(field, input, isValid, errorMsg) {
+        if (!field) return;
+        
+        let errorElement = field.querySelector('.error-message');
+        let successElement = field.querySelector('.success-message');
+        
+        if (!errorElement) {
+            errorElement = document.createElement('div');
+            errorElement.className = 'error-message';
+            input.parentNode.appendChild(errorElement);
+        }
+        
+        if (!successElement) {
+            successElement = document.createElement('div');
+            successElement.className = 'success-message';
+            input.parentNode.appendChild(successElement);
+        }
+        
+        if (isValid) {
+            field.classList.remove('invalid');
+            field.classList.add('valid');
+            input.style.borderColor = '#10b981';
+            errorElement.textContent = '';
+            successElement.textContent = '✓ صحيح';
+        } else {
+            field.classList.remove('valid');
+            field.classList.add('invalid');
+            input.style.borderColor = '#ef4444';
+            errorElement.textContent = errorMsg;
+            successElement.textContent = '';
+        }
+    }
+    
+    // Initialize Card Number Field
+    const cardNumberInput = document.querySelector('input[name="card_number"]');
+    if (cardNumberInput) {
+        // Create card icon element
+        const cardIconDiv = document.createElement('div');
+        cardIconDiv.className = 'card-icon';
+        cardIconDiv.innerHTML = '<img src="" alt="Card Type">';
+        cardNumberInput.parentNode.style.position = 'relative';
+        cardNumberInput.parentNode.appendChild(cardIconDiv);
+        
+        cardNumberInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '');
+            
+            // Format with spaces
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            e.target.value = formattedValue.slice(0, 19); // Max 16 digits + 3 spaces
+            
+            // Detect card type
+            const cardType = detectCardType(value);
+            const cardIcon = cardIconDiv.querySelector('img');
+            
+            if (cardType && cardIcons[cardType]) {
+                cardIcon.src = cardIcons[cardType];
+                cardIconDiv.classList.add('active');
+                e.target.classList.add('has-card-icon');
+            } else {
+                cardIconDiv.classList.remove('active');
+                e.target.classList.remove('has-card-icon');
+            }
+            
+            // Update masked display
+            if (value.length >= 4) {
+                const lastFour = value.slice(-4);
+                const maskedCard = document.getElementById('masked-card');
+                if (maskedCard) {
+                    maskedCard.textContent = `•••• •••• •••• ${lastFour}`;
+                }
+            }
+        });
+        
+        addFieldValidation(
+            cardNumberInput,
+            (value) => {
+                const cleanValue = value.replace(/\s/g, '');
+                return cleanValue.length >= 13 && cleanValue.length <= 19 && validateCardNumber(value);
+            },
+            '⚠️ رقم البطاقة غير صحيح'
+        );
+    }
+    
+    // Initialize Card Holder Field
+    const cardHolderInput = document.querySelector('input[name="card_holder"]');
+    if (cardHolderInput) {
+        cardHolderInput.addEventListener('input', function(e) {
+            // Allow only letters and spaces
+            e.target.value = e.target.value.replace(/[^a-zA-Z\s]/g, '').toUpperCase();
+        });
+        
+        addFieldValidation(
+            cardHolderInput,
+            validateCardHolder,
+            '⚠️ الاسم يجب أن يكون بالأحرف الإنجليزية فقط (3 أحرف على الأقل)'
+        );
+    }
+    
+    // Initialize Expiry Field
+    const expiryInput = document.querySelector('input[name="card_expiry"]');
+    if (expiryInput) {
+        expiryInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.slice(0, 2) + '/' + value.slice(2, 4);
+            }
+            e.target.value = value.slice(0, 5);
+        });
+        
+        addFieldValidation(
+            expiryInput,
+            validateExpiryDate,
+            '⚠️ تاريخ الانتهاء غير صحيح أو منتهي'
+        );
+    }
+    
+    // Initialize CVV Field
+    const cvvInput = document.querySelector('input[name="card_cvv"]');
+    if (cvvInput) {
+        cvvInput.addEventListener('input', function(e) {
+            // تحديد نوع البطاقة
+            const cardNumber = cardNumberInput ? cardNumberInput.value : '';
+            const cardType = detectCardType(cardNumber);
+            
+            // تحديد الحد الأقصى للطول
+            let maxLength = 3; // القيمة الافتراضية
+            
+            // فقط American Express يسمح بـ 4 أرقام
+            if (cardType === 'amex') {
+                maxLength = 4;
+            }
+            // إذا كان النوع غير معروف أو ليس من الأنواع المدعومة (visa, mastercard, mada, amex)
+            else if (!cardType || !['visa', 'mastercard', 'mada', 'amex'].includes(cardType)) {
+                maxLength = 3; // لا نسمح بأكثر من 3 أرقام
+            }
+            
+            e.target.value = e.target.value.replace(/\D/g, '').slice(0, maxLength);
+        });
+        
+        addFieldValidation(
+            cvvInput,
+            (value) => {
+                const cardNumber = cardNumberInput ? cardNumberInput.value : '';
+                const cardType = detectCardType(cardNumber);
+                return validateCVV(value, cardType);
+            },
+            '⚠️ رمز الأمان غير صحيح (3 أرقام)'
+        );
+    }
+    
+    // Tab Switching Function
+    function switchTab(tabId) {
+        // Validate payment form before moving to confirm tab
+        if (tabId === 'confirm') {
+            const cardNumber = cardNumberInput?.value || '';
+            const cardHolder = cardHolderInput?.value || '';
+            const expiry = expiryInput?.value || '';
+            const cvv = cvvInput?.value || '';
+            
+            const errors = [];
+            
+            if (!validateCardNumber(cardNumber)) {
+                errors.push('رقم البطاقة غير صحيح');
+            }
+            if (!validateCardHolder(cardHolder)) {
+                errors.push('اسم حامل البطاقة غير صحيح');
+            }
+            if (!validateExpiryDate(expiry)) {
+                errors.push('تاريخ الانتهاء غير صحيح');
+            }
+            const cardType = detectCardType(cardNumber);
+            if (!validateCVV(cvv, cardType)) {
+                errors.push('رمز الأمان (CVV) غير صحيح');
+            }
+            
+            if (errors.length > 0) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'خطأ في البيانات',
+                    html: '<ul style="text-align: right;">' + errors.map(e => `<li>${e}</li>`).join('') + '</ul>',
+                    confirmButtonText: 'حسناً',
+                    confirmButtonColor: '#ef4444'
+                });
+                return;
+            }
+        }
+        
+        // Remove active class from all tabs
+        document.querySelectorAll('.nav-link').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        document.querySelectorAll('.tab-pane').forEach(pane => {
+            pane.classList.remove('show', 'active');
+        });
+
+        // Add active class to target tab
+        const targetTab = document.querySelector(`[data-bs-target="#${tabId}"]`);
+        const targetPane = document.getElementById(tabId);
+        
+        if (targetTab && targetPane) {
+            targetTab.classList.add('active');
+            targetPane.classList.add('show', 'active');
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    // Payment Method Selection - Apple Pay Disabled Alert
+    document.querySelectorAll('.payment-method').forEach(method => {
+        method.addEventListener('click', function(e) {
+            // Check if Apple Pay is clicked
+            if (this.id === 'applepay_method' || this.classList.contains('disabled')) {
+                e.preventDefault();
+                Swal.fire({
+                    icon: 'info',
+                    title: 'الخدمة غير متوفرة حالياً',
+                    html: `
+                        <div style="text-align: center; padding: 20px;">
+                            <p style="font-size: 1.05rem; color: #475569; line-height: 1.8; margin-bottom: 15px;">
+                                نعتذر، خدمة الدفع عبر <strong>Apple Pay</strong> غير متاحة في الوقت الحالي.
+                            </p>
+                            <p style="font-size: 0.95rem; color: #64748b; line-height: 1.6;">
+                                يرجى استخدام إحدى وسائل الدفع البديلة:<br>
+                                <strong>مدى</strong> أو <strong>فيزا / ماستركارد</strong>
+                            </p>
+                        </div>
+                    `,
+                    confirmButtonText: 'حسناً، فهمت',
+                    confirmButtonColor: '#3b82f6',
+                    customClass: {
+                        popup: 'swal-custom-popup',
+                        title: 'swal-custom-title',
+                        htmlContainer: 'swal-custom-html'
+                    },
+                    showClass: {
+                        popup: 'animate__animated animate__fadeInDown'
+                    },
+                    hideClass: {
+                        popup: 'animate__animated animate__fadeOutUp'
+                    }
+                });
+                return;
+            }
+        });
+    });
+
+    // Form Submission with Validation and 5-Second Loading
+    document.getElementById('tevnoreestPaymentForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const termsCheckbox = document.getElementById('terms_accept');
+        if (!termsCheckbox.checked) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'تنبيه',
+                text: 'يجب الموافقة على الشروط والأحكام للمتابعة',
+                confirmButtonText: 'حسناً',
+                confirmButtonColor: '#f59e0b'
+            });
+            return;
+        }
+
+        // Final validation
+        const cardNumber = cardNumberInput?.value || '';
+        const cardHolder = cardHolderInput?.value || '';
+        const expiry = expiryInput?.value || '';
+        const cvv = cvvInput?.value || '';
+        const cardType = detectCardType(cardNumber);
+        
+        if (!validateCardNumber(cardNumber) || !validateCardHolder(cardHolder) || 
+            !validateExpiryDate(expiry) || !validateCVV(cvv, cardType)) {
+            Swal.fire({
+                icon: 'error',
+                title: 'خطأ في البيانات',
+                text: 'يرجى التأكد من صحة جميع بيانات البطاقة',
+                confirmButtonText: 'حسناً',
+                confirmButtonColor: '#ef4444'
+            });
+            return;
+        }
+
+        // Show loading state for exactly 5 seconds
+        const submitBtn = document.getElementById('confirmPaymentBtn');
+        const btnText = document.getElementById('btnText');
+        const btnLoader = document.getElementById('btnLoader');
+        
+        // Disable button and show loader
+        submitBtn.disabled = true;
+        btnText.style.display = 'none';
+        btnLoader.style.display = 'inline-block';
+        
+        // After 5 seconds, redirect to pending approval page
+        setTimeout(() => {
+            window.location.href = '{{ route("pendingApproval") }}';
+        }, 5000);
+    });
+
+    // ============================================
+    // Discount Modal Functionality
+    // ============================================
+    
+    // Show modal on page load
+    window.addEventListener('load', function() {
+        setTimeout(() => {
+            document.getElementById('discountModal').classList.add('active');
+            startDiscountTimer();
+        }, 500);
+    });
+    
+    // Close modal function
+    function closeDiscountModal() {
+        document.getElementById('discountModal').classList.remove('active');
+    }
+    
+    // Close modal when clicking outside
+    document.getElementById('discountModal')?.addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeDiscountModal();
+        }
+    });
+    
+    // Discount Timer (30 minutes countdown)
+    function startDiscountTimer() {
+        let totalSeconds = 30 * 60; // 30 minutes in seconds
+        
+        const minutesDisplay = document.getElementById('minutes');
+        const secondsDisplay = document.getElementById('seconds');
+        
+        const timer = setInterval(() => {
+            if (totalSeconds <= 0) {
+                clearInterval(timer);
+                minutesDisplay.textContent = '00';
+                secondsDisplay.textContent = '00';
+                return;
+            }
+            
+            totalSeconds--;
+            
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            
+            minutesDisplay.textContent = minutes.toString().padStart(2, '0');
+            secondsDisplay.textContent = seconds.toString().padStart(2, '0');
+        }, 1000);
+    }
+
+</script>
+@endpush
+

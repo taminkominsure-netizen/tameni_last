@@ -1,3 +1,14 @@
+# ===================================================================
+# BCare Insurance - Laravel + Vite (Precompressed) - .htaccess
+# ===================================================================
+# بتاريخ: 2025-11-08
+# التحسينات:
+#   ✅ خدمة ملفات .br/.gz المضغوطة مسبقاً
+#   ✅ CSP منفصل للتطوير والإنتاج (Vite HMR Support)
+#   ✅ كاش محسّن للأصول fingerprinted من Vite
+#   ✅ أمان محسّن + CORS للخطوط
+# ===================================================================
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
@@ -9,13 +20,256 @@
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-    # Redirect Trailing Slashes If Not A Folder...
+    # Redirect Trailing Slashes If Not A Folder
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
-    # Send Requests To Front Controller...
+    # ---------------------------------------------------------------
+    # 🗜️ Serve precompressed assets (.br -> .gz) when available
+    # NOTE: place BEFORE front-controller rule
+    # ---------------------------------------------------------------
+    # Match only built assets under /build (Vite output)
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ - [E=APP_REQ:1]
+
+    # Try Brotli first (أفضل ضغط)
+    RewriteCond %{ENV:APP_REQ} =1
+    RewriteCond %{HTTP:Accept-encoding} br
+    RewriteCond %{REQUEST_FILENAME}.br -f
+    RewriteRule ^ %{REQUEST_URI}.br [L]
+
+    # Then Gzip (بديل لو المتصفح ما يدعم Brotli)
+    RewriteCond %{ENV:APP_REQ} =1
+    RewriteCond %{HTTP:Accept-encoding} gzip
+    RewriteCond %{REQUEST_FILENAME}.gz -f
+    RewriteRule ^ %{REQUEST_URI}.gz [L]
+
+    # Send Requests To Front Controller (Laravel)
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+</IfModule>
+
+# ============================================================
+# 📦 MIME Types & Encoding للملفات المضغوطة
+# ============================================================
+<IfModule mod_mime.c>
+  # Map encodings for precompressed files
+  AddEncoding br .br
+  AddEncoding gzip .gz
+  
+  # Correct MIME types
+  AddType application/javascript             .js
+  AddType text/css                           .css
+  AddType font/woff2                         .woff2
+  AddType font/woff                          .woff
+  AddType font/ttf                           .ttf
+  AddType font/otf                           .otf
+  AddType image/webp                         .webp
+  AddType image/svg+xml                      .svg
+  
+  # للملفات المضغوطة مسبقاً
+  <FilesMatch "\.js\.(br|gz)$">
+    ForceType application/javascript
+  </FilesMatch>
+  <FilesMatch "\.css\.(br|gz)$">
+    ForceType text/css
+  </FilesMatch>
+</IfModule>
+
+
+# ============================================================
+# 🗜️ Compression (fallback gzip للملفات غير المضغوطة مسبقاً)
+# ============================================================
+<IfModule mod_deflate.c>
+  # ضغط النصوص و HTML
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css
+  AddOutputFilterByType DEFLATE text/javascript application/javascript application/x-javascript
+  AddOutputFilterByType DEFLATE application/json application/xml application/rss+xml
+  AddOutputFilterByType DEFLATE application/vnd.ms-fontobject application/font-woff application/font-woff2
+  
+  # لا تضغط الملفات المضغوطة أصلاً
+  SetEnvIfNoCase Request_URI "\.(?:gif|jpe?g|png|zip|gz|br|woff2?|eot|ttf)$" no-gzip
+  
+  # أضف Vary header
+  Header append Vary Accept-Encoding env=!no-gzip
+</IfModule>
+
+# ============================================================
+# � Browser Caching (طويل الأمد للأصول fingerprinted)
+# ============================================================
+<IfModule mod_expires.c>
+  ExpiresActive On
+
+  # Assets من Vite (داخل /build): سنة كاملة
+  ExpiresByType image/jpeg                   "access plus 1 year"
+  ExpiresByType image/jpg                    "access plus 1 year"
+  ExpiresByType image/png                    "access plus 1 year"
+  ExpiresByType image/gif                    "access plus 1 year"
+  ExpiresByType image/webp                   "access plus 1 year"
+  ExpiresByType image/svg+xml                "access plus 1 year"
+  ExpiresByType text/css                     "access plus 1 year"
+  ExpiresByType application/javascript       "access plus 1 year"
+  ExpiresByType font/woff2                   "access plus 1 year"
+  ExpiresByType font/woff                    "access plus 1 year"
+  ExpiresByType font/ttf                     "access plus 1 year"
+  ExpiresByType font/otf                     "access plus 1 year"
+
+  # HTML: بدون كاش
+  ExpiresByType text/html                    "access plus 0 seconds"
+</IfModule>
+
+# ============================================================
+# 🔧 Cache-Control Headers
+# ============================================================
+<IfModule mod_headers.c>
+  # Static assets من Vite (immutable = المتصفح لا يحتاج لإعادة التحقق)
+  <FilesMatch "^build/.+\.(?:jpg|jpeg|png|gif|webp|svg|css|js|woff2?|ttf|otf)(?:\.(?:br|gz))?$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # HTML/PHP no-cache
+  <FilesMatch "\.(html?|php)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+
+  # Fonts CORS (للخطوط المحلية)
+  <FilesMatch "\.(woff2?|ttf|otf|eot)$">
+    Header set Access-Control-Allow-Origin "*"
+  </FilesMatch>
+</IfModule>
+
+# ============================================================
+# 🔒 Security Headers
+# ============================================================
+<IfModule mod_headers.c>
+  # منع MIME type sniffing
+  Header set X-Content-Type-Options "nosniff"
+  
+  # منع عرض الموقع في iframe من مواقع أخرى
+  Header set X-Frame-Options "SAMEORIGIN"
+  
+  # Referrer Policy
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  
+  # XSS Protection (legacy browsers)
+  Header set X-XSS-Protection "1; mode=block"
+  
+  # Permissions Policy
+  Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  
+  # HSTS (فقط للإنتاج على HTTPS - علّق السطر التالي في التطوير)
+  # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" env=HTTPS
+
+  # Remove X-Powered-By
+  Header unset X-Powered-By
+  Header unset Server
+</IfModule>
+
+# ============================================================
+# 🛡️ Content Security Policy (CSP)
+# ============================================================
+<IfModule mod_headers.c>
+  # ------------------- CSP (Production) -------------------
+  # يُفعّل للدومينات غير localhost
+  SetEnvIfNoCase Host "^(?!localhost(:\d+)?$).*" IS_PROD=1
+
+  Header set Content-Security-Policy "\
+    default-src 'self' https:; \
+    script-src  'self' 'unsafe-inline' 'unsafe-eval' \
+                https://cdn.jsdelivr.net \
+                https://cdnjs.cloudflare.com \
+                https://cdn.datatables.net \
+                https://www.googletagmanager.com \
+                https://www.google-analytics.com; \
+    style-src   'self' 'unsafe-inline' \
+                https://fonts.googleapis.com \
+                https://cdn.jsdelivr.net \
+                https://cdnjs.cloudflare.com \
+                https://cdn.datatables.net; \
+    font-src    'self' data: \
+                https://fonts.gstatic.com \
+                https://cdn.jsdelivr.net \
+                https://cdnjs.cloudflare.com; \
+    img-src     'self' data: blob: https:; \
+    connect-src 'self' \
+                https://cdn.datatables.net \
+                https:; \
+    frame-src   'self'; \
+    object-src  'none'; \
+    base-uri    'self'; \
+    form-action 'self'; \
+    upgrade-insecure-requests; \
+  " env=IS_PROD
+
+  # ------------------- CSP (Development: Vite HMR) -------------------
+  # يسمح للـ HMR بالاتصال عبر WS وHTTP على 5173
+  SetEnvIfNoCase Host "^localhost(:\d+)?$" IS_DEV=1
+  
+  Header set Content-Security-Policy "\
+    default-src 'self' http://localhost:5173 https:; \
+    script-src  'self' 'unsafe-inline' 'unsafe-eval' \
+                http://localhost:5173 \
+                https://cdn.jsdelivr.net \
+                https://cdnjs.cloudflare.com \
+                https://cdn.datatables.net \
+                https://www.googletagmanager.com; \
+    style-src   'self' 'unsafe-inline' \
+                http://localhost:5173 \
+                https://fonts.googleapis.com \
+                https://cdn.jsdelivr.net \
+                https://cdnjs.cloudflare.com \
+                https://cdn.datatables.net; \
+    font-src    'self' data: \
+                http://localhost:5173 \
+                https://fonts.gstatic.com \
+                https://cdn.jsdelivr.net \
+                https://cdnjs.cloudflare.com; \
+    img-src     'self' data: blob: \
+                http://localhost:5173 https:; \
+    connect-src 'self' \
+                http://localhost:5173 \
+                ws://localhost:5173 \
+                https://cdn.datatables.net \
+                https:; \
+    frame-src   'self'; \
+    object-src  'none'; \
+    base-uri    'self'; \
+    form-action 'self'; \
+  " env=IS_DEV
+</IfModule>
+
+
+
+# ============================================================
+# 🚫 Disable Directory Browsing
+# ============================================================
+Options -Indexes
+
+# ============================================================
+# 🛡️ Protect Sensitive Files
+# ============================================================
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "^(composer\.json|composer\.lock|package\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|\.git.*|\.editorconfig|phpunit\.xml)">
+    Require all denied
+</FilesMatch>
+
+# منع الوصول لـ storage (إلا الملفات العامة في storage/app/public)
+<DirectoryMatch "^.*/storage/(app|framework|logs)/.*$">
+  Require all denied
+</DirectoryMatch>
+
+# ============================================================
+# 🌐 UTF-8 Encoding
+# ============================================================
+AddDefaultCharset UTF-8
+<IfModule mod_mime.c>
+  AddCharset UTF-8 .html .css .js .xml .json .rss .atom
 </IfModule>

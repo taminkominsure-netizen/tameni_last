@@ -9,48 +9,51 @@ use Symfony\Component\HttpFoundation\Response;
 class AdminSecurityHeaders
 {
     /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * Add strong security headers to admin panel responses.
+     * Protects against XSS, clickjacking, MIME sniffing, etc.
      */
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
 
-        // Get security headers from config
-        $headers = config('admin-security.security_headers', []);
+        // Content Security Policy - منع تشغيل سكريبتات خارجية
+        $response->headers->set('Content-Security-Policy', 
+            "default-src 'self'; " .
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; " .
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; " .
+            "font-src 'self' https://fonts.gstatic.com; " .
+            "img-src 'self' data: https:; " .
+            "connect-src 'self'; " .
+            "frame-ancestors 'none';"
+        );
 
-        // Apply each header
-        foreach ($headers as $key => $value) {
-            $response->headers->set($key, $value);
+        // Prevent clickjacking attacks
+        $response->headers->set('X-Frame-Options', 'DENY');
+        
+        // Prevent MIME type sniffing
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        
+        // Enable XSS filter in browsers
+        $response->headers->set('X-XSS-Protection', '1; mode=block');
+        
+        // Force HTTPS (if in production)
+        if (app()->environment('production')) {
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
-
-        // Content Security Policy
-        if (config('admin-security.csp.enabled')) {
-            $cspDirectives = config('admin-security.csp.directives', []);
-            $csp = $this->buildCSP($cspDirectives);
-            $response->headers->set('Content-Security-Policy', $csp);
-        }
-
-        // Force HTTPS in production
-        if (config('admin-security.force_https') && !$request->secure() && app()->environment('production')) {
-            return redirect()->secure($request->getRequestUri(), 301);
-        }
+        
+        // Disable caching for admin pages
+        $response->headers->set('Cache-Control', 'no-cache, no-store, must-revalidate, private');
+        $response->headers->set('Pragma', 'no-cache');
+        $response->headers->set('Expires', '0');
+        
+        // Referrer policy
+        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        
+        // Permissions policy (disable unnecessary features)
+        $response->headers->set('Permissions-Policy', 
+            'geolocation=(), microphone=(), camera=(), payment=()'
+        );
 
         return $response;
-    }
-
-    /**
-     * Build Content Security Policy string from directives array
-     */
-    protected function buildCSP(array $directives): string
-    {
-        $csp = [];
-
-        foreach ($directives as $directive => $sources) {
-            $csp[] = $directive . ' ' . implode(' ', (array) $sources);
-        }
-
-        return implode('; ', $csp);
     }
 }

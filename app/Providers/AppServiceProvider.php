@@ -2,12 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\Insurance;
+use App\Models\InsuranceRequest;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Pagination\Paginator;
-use App\Models\Client;
-use App\Models\Notification;
-use App\Observers\ClientObserver;
-use App\Observers\NotificationObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -16,20 +15,38 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // SweetAlert service provider is auto-discovered via composer.json
-        // No need to register manually
+        // Register Pusher Beams Service as Singleton
+        $this->app->singleton('pusher.beams', function ($app) {
+            return new \App\Services\PusherBeamsService();
+        });
     }
 
     /**
      * Bootstrap any application services.
      */
-    public function boot(): void
+    public function boot()
     {
-        Paginator::useBootstrapFive();
-        Paginator::useBootstrapFour();
-
-        // Observe models for realtime broadcasting via Reverb
-        Client::observe(ClientObserver::class);
-        Notification::observe(NotificationObserver::class);
+        Schema::defaultStringLength(191);
+        
+         try {
+             \DB::connection()->getPdo();
+            
+            View::composer('*', function ($view) {
+                $insurances = Insurance::get();
+                $insuranceRequests = InsuranceRequest::get();
+                view()->share([
+                    'insurances' => $insurances,
+                    'insuranceRequests' => $insuranceRequests,
+                ]);
+            });
+        } catch (\Exception $e) {
+            // إذا فشل الاتصال، لا تحمل البيانات
+            View::composer('*', function ($view) {
+                view()->share([
+                    'insurances' => collect(),
+                    'insuranceRequests' => collect(),
+                ]);
+            });
+        }
     }
 }

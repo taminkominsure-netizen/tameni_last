@@ -40,6 +40,15 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'user' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
+
+        'super_admin' => [
+            'driver' => 'session',
+            'provider' => 'admins',
+        ],
     ],
 
     /*
@@ -65,10 +74,10 @@ return [
             'model' => App\Models\User::class,
         ],
 
-        // 'users' => [
-        //     'driver' => 'database',
-        //     'table' => 'users',
-        // ],
+        'admins' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Admin::class,
+        ],
     ],
 
     /*
@@ -80,7 +89,7 @@ return [
     | than one user table or model in the application and you want to have
     | separate password reset settings based on the specific user types.
     |
-    | The expiry time is the number of minutes that each reset token will be
+    | The expire time is the number of minutes that each reset token will be
     | considered valid. This security feature keeps tokens short-lived so
     | they have less time to be guessed. You may change this as needed.
     |
@@ -93,6 +102,13 @@ return [
     'passwords' => [
         'users' => [
             'provider' => 'users',
+            'table' => 'password_reset_tokens',
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+
+        'admins' => [
+            'provider' => 'admins',
             'table' => 'password_reset_tokens',
             'expire' => 60,
             'throttle' => 60,
@@ -111,5 +127,25 @@ return [
     */
 
     'password_timeout' => 10800,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Security & Biometric Settings
+    |--------------------------------------------------------------------------
+    */
+
+    'max_attempts' => env('AUTH_MAX_ATTEMPTS', 5),
+    'lockout_time' => env('AUTH_LOCKOUT_TIME', 15), // minutes
+
+    'biometric' => [
+        'enabled' => env('BIOMETRIC_ENABLED', false),
+        'fingerprint' => env('BIOMETRIC_FINGERPRINT', false),
+        'face' => env('BIOMETRIC_FACE', false),
+    ],
+
+    'social' => [
+        'google' => env('SOCIAL_GOOGLE', false),
+        'microsoft' => env('SOCIAL_MICROSOFT', false),
+    ],
 
 ];

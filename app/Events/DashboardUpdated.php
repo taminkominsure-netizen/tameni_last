@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Events;
+
+use Illuminate\Broadcasting\Channel;
+use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
+
+class DashboardUpdated implements ShouldBroadcast
+{
+    use Dispatchable, InteractsWithSockets, SerializesModels;
+
+    public string $eventType;
+    public array $data;
+    public string $timestamp;
+    public string $message;
+
+    /**
+     * Create a new event instance.
+     * 
+     * Event Types:
+     * - visitor_online: زائر جديد متصل
+     * - visitor_offline: زائر غادر الموقع
+     * - new_registration: تسجيل جديد
+     * - new_insurance_request: طلب تأمين جديد
+     * - form_submission: إرسال نموذج
+     * - page_view: زيارة صفحة
+     * - statistics_update: تحديث الإحصائيات
+     */
+    public function __construct(
+        string $eventType,
+        array $data,
+        string $message = ''
+    ) {
+        $this->eventType = $eventType;
+        $this->data = $data;
+        $this->timestamp = now()->format('Y-m-d H:i:s');
+        $this->message = $message;
+    }
+
+    /**
+     * Get the channels the event should broadcast on.
+     */
+    public function broadcastOn(): array
+    {
+        return [
+            new Channel('admin-dashboard'),
+        ];
+    }
+
+    /**
+     * The event's broadcast name.
+     */
+    public function broadcastAs(): string
+    {
+        return 'dashboard.updated';
+    }
+
+    /**
+     * Get the data to broadcast.
+     */
+    public function broadcastWith(): array
+    {
+        return [
+            'eventType' => $this->eventType,
+            'data' => $this->data,
+            'timestamp' => $this->timestamp,
+            'message' => $this->message,
+        ];
+    }
+}

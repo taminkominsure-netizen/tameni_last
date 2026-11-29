@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Http\Requests\Backend\InsuranceRequest;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+/**
+ * Form Request for sending Nafath verification code
+ * 
+ * @property string $nafath_code
+ */
+class SendNafathCodeRequestFormRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize()
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     */
+    public function rules()
+    {
+        return [
+            'nafath_code' => 'required|numeric|integer',
+            'action' => 'nullable|string|in:approve,reject,send_only',
+            'redirect_route' => 'nullable|string',
+            'rejection_reason' => 'nullable|string',
+        ];
+    }
+}

@@ -1,0 +1,91 @@
+{
+  "name": "B-Care Insurance System",
+  "short_name": "B-Care",
+  "description": "نظام متكامل لإدارة ومقارنة أسعار التأمين على السيارات في السعودية",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F2040",
+  "theme_color": "#0F2040",
+  "dir": "rtl",
+  "lang": "ar",
+  "categories": ["finance", "insurance", "business", "productivity"],
+  
+  "icons": [
+    {
+      "src": "/style_files/shared/Icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/style_files/shared/Icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/style_files/shared/Icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/style_files/frontend/img/Bcare-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+
+  "screenshots": [
+    {
+      "src": "/style_files/shared/og/cover.jpg",
+      "sizes": "1200x630",
+      "type": "image/jpeg"
+    }
+  ],
+
+  "shortcuts": [
+    {
+      "name": "لوحة التحكم",
+      "short_name": "Dashboard",
+      "description": "الوصول السريع للوحة التحكم",
+      "url": "/super_admin/dashboard",
+      "icons": [
+        {
+          "src": "/style_files/shared/Icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "طلبات التأمين",
+      "short_name": "Requests",
+      "description": "عرض جميع طلبات التأمين",
+      "url": "/super_admin/insurance_requests/index",
+      "icons": [
+        {
+          "src": "/style_files/shared/Icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "التأمينات",
+      "short_name": "Insurances",
+      "description": "إدارة شركات التأمين",
+      "url": "/super_admin/insurances/index",
+      "icons": [
+        {
+          "src": "/style_files/shared/Icons/icon-192.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ],
+
+  "related_applications": [],
+  "prefer_related_applications": false
+}

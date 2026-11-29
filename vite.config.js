@@ -1,26 +1,101 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
+import compression from 'vite-plugin-compression';
 
-export default defineConfig( {
-    server: {
-        host: '127.0.0.1',
-        port: 5173,
-        strictPort: false,
-        hmr: {
-            host: '127.0.0.1',
-        },
-    },
+export default defineConfig({
     plugins: [
-        laravel( {
+        laravel({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
-
-                // Admin dashboard (Tabler)
-                'resources/css/admin.css',
-                'resources/js/admin.js',
+                'resources/css/filament/admin/theme.css',
             ],
-            refresh: true,
-        } ),
+            refresh: [
+                'resources/views/**/*.blade.php',
+                'routes/**/*.php',
+            ],
+        }),
+        // Gzip compression for production
+        compression({
+            verbose: true,
+            disable: false,
+            threshold: 10 * 1024, // Only compress files > 10KB (10KB)
+            algorithm: 'gzip',
+            ext: '.gz',
+            deleteOriginFile: false, // Keep original files
+        }),
+        // Brotli compression for modern browsers (أفضل ضغط)
+        compression({
+            verbose: true,
+            disable: false,
+            threshold: 10 * 1024,
+            algorithm: 'brotliCompress',
+            ext: '.br',
+            deleteOriginFile: false,
+        }),
     ],
-} );
+
+    // CSS Configuration - uses postcss.config.js
+    css: {
+        devSourcemap: false,
+    },
+
+    // Development Server
+    server: {
+        https: false,
+        host: true, // Listen on all addresses (0.0.0.0)
+        port: 5173,
+        strictPort: true,
+        hmr: {
+            host: 'localhost',
+        },
+        cors: true, // Enable CORS
+        origin: 'http://localhost:5173',
+    },
+
+    // Build Configuration
+    build: {
+        target: 'es2018', // Browser target (متوافق مع معظم المتصفحات الحديثة)
+        manifest: 'manifest.json', // Generate manifest in build root
+        outDir: 'public/build',
+        sourcemap: false, // Disable source maps to prevent ERR_BLOCKED_BY_CLIENT
+        minify: 'terser', // Use terser for better minification
+        cssMinify: true,
+        cssCodeSplit: true, // Enable CSS code splitting for better performance
+        terserOptions: {
+            compress: {
+                drop_console: true, // Remove console logs in production
+                drop_debugger: true,
+                pure_funcs: ['console.log', 'console.info', 'console.debug', 'console.trace'],
+                passes: 2, // Multiple passes for better compression
+            },
+            format: {
+                comments: false, // Remove comments
+            },
+            mangle: {
+                safari10: true, // Safari 10 compatibility
+            },
+        },
+        rollupOptions: {
+            output: {
+                // Manual chunks for vendor splitting (better caching)
+                manualChunks: {
+                    'vendor': ['axios', 'alpinejs'],
+                    'bootstrap': ['bootstrap', '@popperjs/core'],
+                    'jquery': ['jquery'],
+                    'ui-libs': ['@fancyapps/ui', 'slick-carousel', 'aos'],
+                },
+                // Optimize chunk file names
+                chunkFileNames: 'assets/js/[name]-[hash].js',
+                entryFileNames: 'assets/js/[name]-[hash].js',
+                assetFileNames: 'assets/[ext]/[name]-[hash].[ext]',
+                // Compact output
+                compact: true,
+            },
+        },
+        // Improve build performance
+        chunkSizeWarningLimit: 1500, // زيادة الحد لتجنب التحذيرات للأصول الكبيرة
+        reportCompressedSize: false, // تعطيل التقرير لتسريع البناء
+    },
+});
+

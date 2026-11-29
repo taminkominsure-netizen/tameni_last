@@ -1,7 +1,3171 @@
-<!-- filepath: d:\car_insurance2026\last vergin\taminnn\laravel\resources\views\welcome.blade.php -->
-<?php
-    // This file is not used. The actual homepage is frontend/landing.blade.php
-    // Redirect to the real homepage if this view is ever called by mistake.
-    header('Location: /');
-    exit;
-?>
+@extends('layouts.home')
+
+@php
+    $locale = $locale ?? app()->getLocale();
+    $isArabic = $locale === 'ar';
+@endphp
+
+@section('title', $isArabic ? 'BCare Insurance - الصفحة الرئيسية' : 'BCare Insurance - Home Page')
+
+
+@section('content')
+    <div class="{{ $isArabic ? 'rtl' : 'ltr' }}" dir="{{ $isArabic ? 'rtl' : 'ltr' }}">
+    <div class="bc-skin">
+        <!-- slider -->
+        <section class="slider mobile-centered bcare-defender-slider">
+            <div class="defender-promo-container">
+                <div class="defender-content">
+                    <h1 class="defender-main-title">
+                        {{ $isArabic ? 'أمّن سيارتك معنا وادخل السحب على سيارتين ديفيندر' : 'Insure your car with us and enter the raffle for two Defender vehicles' }}
+                    </h1>
+                    
+                    <div class="defender-cars-image">
+                        <img src="{{ asset('style_files/frontend/img/slider/jeeps.png') }}"
+                             alt="{{ $isArabic ? 'سيارتين ديفيندر' : 'Two Defender vehicles' }}"
+                             class="defender-cars-img"
+                             fetchpriority="high">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    <!-- forms tabs -->
+    <section class="formTabs">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="tabs">
+                        {{-- Navigation Tabs --}}
+                            <section class="tabs-section">
+                                <div class="container">
+                                    <ul class="bcare-insurance-tabs" role="tablist">
+                                        <li class="bcare-tab-item" role="presentation">
+                                            <a class="bcare-tab-link active" id="vehicles-tab" data-bs-toggle="tab"
+                                               href="#vehicles-content" role="tab" aria-controls="vehicles-content"
+                                               aria-selected="true">
+                                                <svg class="tab-icon" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                                                    <path fill="currentColor" d="M135.2 117.4L109.1 192H402.9l-26.1-74.6C372.3 104.6 360.2 96 346.6 96H165.4c-13.6 0-25.7 8.6-30.2 21.4zM39.6 196.8L74.8 96.3C88.3 57.8 124.6 32 165.4 32H346.6c40.8 0 77.1 25.8 90.6 64.3l35.2 100.5c23.2 9.6 39.6 32.5 39.6 59.2V400v48c0 17.7-14.3 32-32 32H448c-17.7 0-32-14.3-32-32V400H96v48c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32V400 256c0-26.7 16.4-49.6 39.6-59.2zM128 288a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zm288 32a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"/>
+                                                </svg>
+                                                <span class="tab-text">{{ $isArabic ? 'مركبات' : 'Vehicles' }}</span>
+                                            </a>
+                                        </li>
+                                        <li class="bcare-tab-item" role="presentation">
+                                            <a class="bcare-tab-link" id="medical-tab" data-bs-toggle="tab"
+                                               href="#medical-content" role="tab" aria-controls="medical-content"
+                                               aria-selected="false">
+                                                <svg class="tab-icon" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                                                    <path fill="currentColor" d="M228.3 469.1L47.6 300.4c-4.2-3.9-8.2-8.1-11.9-12.4h87c22.6 0 43-13.6 51.7-34.5l10.5-25.2 49.3 109.5c3.8 8.5 12.1 14 21.4 14.1s17.8-5 22-13.3L320 253.7l1.7 3.4c9.5 19 28.9 31 50.1 31H476.3c-3.7 4.3-7.7 8.5-11.9 12.4L283.7 469.1c-7.5 7-17.4 10.9-27.7 10.9s-20.2-3.9-27.7-10.9zM503.7 240h-132c-3 0-5.8-1.7-7.2-4.4l-23.2-46.3c-4.1-8.1-12.4-13.3-21.5-13.3s-17.4 5.1-21.5 13.3l-41.4 82.8L205.9 158.2c-3.9-8.7-12.7-14.3-22.2-14.1s-18.1 5.9-21.8 14.8l-31.8 76.3c-1.2 3-4.2 4.9-7.4 4.9H16c-2.6 0-5 .4-7.3 1.1C3 225.2 0 208.2 0 190.9v-5.8c0-69.9 50.5-129.5 119.4-141C165 36.5 211.4 51.4 244 84l12 12 12-12c32.6-32.6 79-47.5 124.6-39.9C461.5 55.6 512 115.2 512 185.1v5.8c0 16.9-2.8 33.5-8.3 49.1z"/>
+                                                </svg>
+                                                <span class="tab-text">{{ $isArabic ? 'طبي' : 'Health' }}</span>
+                                            </a>
+                                        </li>
+                                        <li class="bcare-tab-item" role="presentation">
+                                            <a class="bcare-tab-link" id="malpractice-tab" data-bs-toggle="tab"
+                                               href="#malpractice-content" role="tab" aria-controls="malpractice-content"
+                                               aria-selected="false">
+                                                <svg class="tab-icon" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                                                    <path fill="currentColor" d="M142.4 21.9c5.6 16.8-3.5 34.9-20.2 40.5L96 71.1V192c0 53 43 96 96 96s96-43 96-96V71.1l-26.1-8.7c-16.8-5.6-25.8-23.7-20.2-40.5s23.7-25.8 40.5-20.2l26.1 8.7C334.4 19.1 352 43.5 352 71.1V192c0 77.2-54.6 141.6-127.3 156.7C231 404.6 278.4 448 336 448c61.9 0 112-50.1 112-112V265.3c-28.3-12.3-48-40.5-48-73.3c0-44.2 35.8-80 80-80s80 35.8 80 80c0 32.8-19.7 61-48 73.3V336c0 97.2-78.8 176-176 176c-92.9 0-168.9-71.9-175.5-163.1C87.2 334.2 32 269.6 32 192V71.1c0-27.5 17.6-52 43.8-60.7l26.1-8.7c16.8-5.6 34.9 3.5 40.5 20.2zM480 224a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"/>
+                                                </svg>
+                                                <span class="tab-text">{{ $isArabic ? 'أخطاء طبية' : 'Medical' }}</span>
+                                            </a>
+                                        </li>
+                                        <li class="bcare-tab-item" role="presentation">
+                                            <a class="bcare-tab-link" id="travel-tab" data-bs-toggle="tab"
+                                               href="#travel-content" role="tab" aria-controls="travel-content"
+                                               aria-selected="false">
+                                                <svg class="tab-icon" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                                                    <path fill="currentColor" d="M482.3 192c34.2 0 93.7 29 93.7 64c0 36-59.5 64-93.7 64l-116.6 0L265.2 495.9c-5.7 10-16.3 16.1-27.8 16.1l-56.2 0c-10.6 0-18.3-10.2-15.4-20.4l49-171.6L112 320 68.8 377.6c-3 4-7.8 6.4-12.8 6.4l-42 0c-7.8 0-14-6.3-14-14c0-1.3 .2-2.6 .5-3.9L32 256 .5 145.9c-.4-1.3-.5-2.6-.5-3.9c0-7.8 6.3-14 14-14l42 0c5 0 9.8 2.4 12.8 6.4L112 192l102.9 0-49-171.6C162.9 10.2 170.6 0 181.2 0l56.2 0c11.5 0 22.1 6.2 27.8 16.1L365.7 192l116.6 0z"/>
+                                                </svg>
+                                                <span class="tab-text">{{ $isArabic ? 'سفر' : 'Travel' }}</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </section>
+
+                            {{-- Form Section --}}
+                            <section class="form-section">
+                                <div class="container">
+                                    <div class="tab-content" id="bcare-tab-content">
+                                        {{-- Vehicles Tab --}}
+                                        <div class="tab-pane fade show active" id="vehicles-content" role="tabpanel"
+                                             aria-labelledby="vehicles-tab">
+                                            <div class="form-card">
+
+                                                {{-- عرض أخطاء الـ Backend --}}
+                                                @if ($errors->any())
+                                                    <div class="alert alert-danger" style="background-color: #fee; border: 1px solid #fcc; padding: 15px; margin-bottom: 20px; border-radius: 8px;">
+                                                        <h4 style="color: #c00; margin-bottom: 10px;">
+                                                            {{ $isArabic ? '⚠ يوجد أخطاء في البيانات المدخلة:' : '⚠ There are errors in the entered data:' }}
+                                                        </h4>
+                                                        <ul style="margin: 0; padding-{{ $isArabic ? 'right' : 'left' }}: 20px; color: #c00;">
+                                                            @foreach ($errors->all() as $error)
+                                                                <li>{{ $error }}</li>
+                                                            @endforeach
+                                                        </ul>
+                                                    </div>
+                                                @endif
+
+                                <form action="{{ route('insuranceInquiryRequest') }}" method="POST"
+                                                      id="vehicles-form" class="bcare-form" novalidate>
+                                                    @csrf
+
+                                                    <input type="hidden" name="insurance_category" value="1" id="insurance_category">
+                                                    <input type="hidden" name="form_type" value="new" id="form_type">
+
+                                                    <div class="form-grid">
+                                                        {{-- Column 1: Tabs (New / Transfer) + ID --}}
+                                                        <div class="form-col">
+                                                            <!-- BCare form-type tabs relocated here -->
+                                                            <div class="form-type-tabs">
+                                                                <button type="button" class="form-type-btn active" data-form-type="new">
+                                                                    {{ $isArabic ? 'تأمين جديد' : 'New Insurance' }}
+                                                                </button>
+                                                                <button type="button" class="form-type-btn" data-form-type="transfer">
+                                                                    {{ $isArabic ? 'نقل ملكية' : 'Ownership Transfer' }}
+                                                                </button>
+                                                            </div>
+
+                                                            <div class="form-group">
+                                                                <label for="identity_number" class="form-label required" id="identity_label">
+                                                                    {{ $isArabic ? 'رقم الهوية / الإقامة' : 'ID / Iqama Number' }}
+                                                                </label>
+                                                                <div class="input-with-icon">
+                                                                    <input type="text" class="form-input" id="identity_number"
+                                                                           name="identity_number"
+                                                                           value="{{ old('identity_number') }}"
+                                                                           placeholder="1xxxxxxxxx"
+                                                                           maxlength="10"
+                                                                           inputmode="numeric"
+                                                                           required
+                                                                           autocomplete="username">
+                                                                </div>
+                                                                @error('identity_number')
+                                                                    <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
+                                                                @enderror
+                                                            </div>
+
+                                                            <!-- Seller ID field (shown only when transfer is selected) -->
+                                                            <div class="form-group d-none" id="seller_identity_group">
+                                                                <label for="seller_identity_number" class="form-label required">
+                                                                    {{ $isArabic ? 'رقم الهوية / الإقامة للبائع' : "Seller's ID / Iqama Number" }}
+                                                                </label>
+                                                                <input type="text" class="form-input" id="seller_identity_number"
+                                                                       name="seller_identity_number"
+                                                                       value="{{ old('seller_identity_number') }}"
+                                                                       placeholder="1xxxxxxxxx"
+                                                                       maxlength="10"
+                                                                       inputmode="numeric">
+                                                                @error('seller_identity_number')
+                                                                    <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
+                                                                @enderror
+                                                            </div>
+                                                        </div>
+
+                                                        {{-- Column 2: Vehicle Type + Serial Number --}}
+                                                        <div class="form-col">
+                                                            <div class="form-group">
+                                                                <label class="form-label required" for="vehicle_registration_serial">
+                                                                    {{ $isArabic ? 'نوع تسجيل المركبة' : 'Vehicle Registration Type' }}
+                                                                </label>
+                                                                <div class="radio-group">
+                                                                    <label class="radio-label">
+                                                                        <input type="radio" name="vehicle_registration" id="vehicle_registration_serial"
+                                                                               value="serial" checked
+                                                                               data-show-field="serial_number">
+                                                                        <span>{{ $isArabic ? 'استمارة' : 'Registration Form' }}</span>
+                                                                    </label>
+                                                                    <label class="radio-label">
+                                                                        <input type="radio" name="vehicle_registration" id="vehicle_registration_customs"
+                                                                               value="customs"
+                                                                               data-show-field="customs_card">
+                                                                        <span>{{ $isArabic ? 'رقم الهيكل (VIN)' : 'VIN Number' }}</span>
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="form-group" id="serial_number_group">
+                                                                <label for="serial_number" class="form-label required">
+                                                                    {{ $isArabic ? 'الرقم التسلسلي' : 'Serial Number' }}
+                                                                </label>
+                                                                <div class="input-with-icon">
+                                                                    <input type="text" class="form-input" id="serial_number"
+                                                                           name="serial_number"
+                                                                           value="{{ old('serial_number') }}"
+                                                                           placeholder="{{ $isArabic ? 'من 6 إلى 10 أرقام' : '6 to 10 digits' }}"
+                                                                           minlength="6"
+                                                                           maxlength="10"
+                                                                           inputmode="numeric"
+                                                                           required>
+                                                                </div>
+                                                                @error('serial_number')
+                                                                    <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
+                                                                @enderror
+                                                            </div>
+
+                                                            <div class="form-group d-none" id="customs_card_group">
+                                                                <label for="customs_card" class="form-label required">
+                                                                    {{ $isArabic ? 'رقم الهيكل (VIN)' : 'VIN Number' }}
+                                                                </label>
+                                                                <div class="input-with-icon">
+                                                                    <input type="text" class="form-input" id="customs_card"
+                                                                           name="customs_card"
+                                                                           value="{{ old('customs_card') }}"
+                                                                           placeholder="{{ $isArabic ? '17 خانة (أرقام وحروف)' : '17 characters (A-Z, 0-9)' }}"
+                                                                           minlength="17"
+                                                                           maxlength="17"
+                                                                           inputmode="text"
+                                                                           style="text-transform: uppercase;"
+                                                                           disabled>
+                                                                </div>
+                                                                @error('customs_card')
+                                                                    <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
+                                                                @enderror
+                                                            </div>
+
+
+                                                        </div>
+
+                                                        {{-- Column 3: Captcha --}}
+                                                        <div class="form-col form-col-small">
+                                                            <div class="form-group">
+                                                                <label class="form-label required" for="captcha_input">
+                                                                    {{ $isArabic ? 'رمز التحقق' : 'Verification Code' }}
+                                                                </label>
+                                                                <div class="captcha-row">
+                                                                    <div class="captcha-container">
+                                                                        <canvas id="captcha-canvas" width="120" height="40"></canvas>
+                                                                        <button type="button" class="captcha-refresh"
+                                                                                id="captcha-refresh"
+                                                                                aria-label="{{ $isArabic ? 'تحديث رمز التحقق' : 'Refresh verification code' }}">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                                                                <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
+                                                                                <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
+                                                                            </svg>
+                                                                        </button>
+                                                                    </div>
+                                                                    <input type="text" class="form-input captcha-input" id="captcha_input"
+                                                                           name="captcha_verification"
+                                                                           placeholder="{{ $isArabic ? 'أدخل الرمز' : 'Enter the code' }}"
+                                                                           maxlength="4"
+                                                                           required
+                                                                           autocomplete="off">
+                                                                </div>
+                                                                <div class="error-message" id="captcha-error"></div>
+                                                            </div>
+
+
+                                                        </div>
+
+                                                        {{-- Column 4: Agreement + Submit --}}
+                                                        <div class="form-col form-col-small">
+                                                            <div class="form-group">
+                                                                <label class="checkbox-label">
+                                                                    <input type="checkbox" name="agreement"
+                                                                           id="agreement" required>
+                                                                    <span class="checkbox-text">
+                                                                        {{ $isArabic ? 'أوافق على منح شركة عناية الوسيط الحق في الإستعلام من شركة نجم و/أو مركز المعلومات الوطني عن بياناتي' : 'I agree to grant BCare Broker the right to inquire from Najm Company and/or the National Information Center about my data' }}
+                                                                    </span>
+                                                                </label>
+                                                                @error('agreement')
+                                                                    <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
+                                                                @enderror
+                                                            </div>
+
+                                                            <button type="submit" class="submit-btn" id="submit-btn" disabled>
+                                                                <span class="btn-text">{{ $isArabic ? 'إظهار العروض' : 'Show Offers' }}</span>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+
+                                        {{-- Other Tabs (Medical, Malpractice, Travel, Domestic) - Placeholder --}}
+                                        <div class="tab-pane fade" id="medical-content" role="tabpanel"
+                                             aria-labelledby="medical-tab">
+                                            <div class="form-card text-center py-5">
+                                                <span class="material-icons icon-large"></span>
+                                                <h3 class="mt-3">{{ $isArabic ? 'التأمين الطبي' : 'Medical Insurance' }}</h3>
+                                                <p>{{ $isArabic ? 'قريباً' : 'Coming Soon' }}</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="tab-pane fade" id="malpractice-content" role="tabpanel"
+                                             aria-labelledby="malpractice-tab">
+                                            <div class="form-card text-center py-5">
+                                                <span class="material-icons" class="icon-large"></span>
+                                                <h3 class="mt-3">{{ $isArabic ? 'تأمين الأخطاء الطبية' : 'Medical Malpractice Insurance' }}</h3>
+                                                <p>{{ $isArabic ? 'قريباً' : 'Coming Soon' }}</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="tab-pane fade" id="travel-content" role="tabpanel"
+                                             aria-labelledby="travel-tab">
+                                            <div class="form-card text-center py-5">
+                                                <span class="material-icons" class="icon-large"></span>
+                                                <h3 class="mt-3">{{ $isArabic ? 'تأمين السفر' : 'Travel Insurance' }}</h3>
+                                                <p>{{ $isArabic ? 'قريباً' : 'Coming Soon' }}</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="tab-pane fade" id="domestic-content" role="tabpanel"
+                                             aria-labelledby="domestic-tab">
+                                            <div class="form-card text-center py-5">
+                                                <span class="material-icons" class="icon-large"></span>
+                                                <h3 class="mt-3">{{ $isArabic ? 'تأمين العمالة المنزلية' : 'Domestic Workers Insurance' }}</h3>
+                                                <p>{{ $isArabic ? 'قريباً' : 'Coming Soon' }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Floating Buttons --}}
+    <button type="button" class="floating-btn scroll-top-btn" id="scroll-top-btn"
+            aria-label="{{ $isArabic ? 'العودة للأعلى' : 'Back to Top' }}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+            <path fill-rule="evenodd" d="M8 12a.5.5 0 0 0 .5-.5V5.707l2.146 2.147a.5.5 0 0 0 .708-.708l-3-3a.5.5 0 0 0-.708 0l-3 3a.5.5 0 1 0 .708.708L7.5 5.707V11.5a.5.5 0 0 0 .5.5z"/>
+        </svg>
+    </button>
+
+    {{-- Loading Overlay --}}
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-content">
+            <img src="{{ asset('style_files/frontend/img/Logo.png') }}"
+                 alt="BCare"
+                 class="loading-logo">
+            <div class="loading-text">{{ $isArabic ? 'جاري التحميل...' : 'Loading...' }}</div>
+            <div class="loading-spinner"></div>
+        </div>
+    </div>
+
+    <!-- why be care -->
+    <section class="whyBeCare">
+        <div class="container mobile-centered">
+            <div class="row">
+                <div class="col-12 text-center heading">
+                    <h2 class="mb-4">{{ $isArabic ? 'ليه أشتري تأميني من بي كير ؟؟' : 'Why buy my insurance from BCare?' }}</h2>
+                    <p>{{ $isArabic ? 'مالك في الطويلة..عشان ما تتعب نفسك وتدور أفضل و "أوضح" عرض بدون ما تحتار.' : 'Why go the long way.. so you don\'t tire yourself looking for the best and clearest offer without confusion.' }}</p>
+                </div>
+            </div>
+            <div class="row mt-5 itemList">
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="item">
+                        <div class="image">
+                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/1.png') }}" alt="{{ $isArabic ? 'تأمينك في دقيقة' : 'Your insurance in a minute' }}">
+                        </div>
+                        <div class="text">
+                            <span>{{ $isArabic ? 'تأمينك في دقيقة' : 'Your insurance in a minute' }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="item">
+                        <div class="image">
+                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/2.png') }}" alt="{{ $isArabic ? 'أسعار أقل!' : 'Lower prices!' }}">
+                        </div>
+                        <div class="text">
+                            <span>{{ $isArabic ? 'أسعار أقل!' : 'Lower prices!' }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="item">
+                        <div class="image">
+                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/3.png') }}" alt="{{ $isArabic ? 'واضح وسريع' : 'Clear and fast' }}">
+                        </div>
+                        <div class="text">
+                            <span>{{ $isArabic ? 'واضح وسريع' : 'Clear and fast' }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="item">
+                        <div class="image">
+                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/4.png') }}" alt="{{ $isArabic ? 'دعم فني 24 ساعة' : '24-hour technical support' }}">
+                        </div>
+                        <div class="text">
+                            <span>{{ $isArabic ? 'دعم فني 24 ساعة' : '24-hour technical support' }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="item">
+                        <div class="image">
+                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/5.png') }}" alt="{{ $isArabic ? 'سعودية 100%' : '100% Saudi' }}">
+                        </div>
+                        <div class="text">
+                            <span>{{ $isArabic ? 'سعودية 100%' : '100% Saudi' }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="item">
+                        <div class="image">
+                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/6.png') }}" alt="{{ $isArabic ? 'خيارات الدفع' : 'Payment options' }}">
+                        </div>
+                        <div class="text">
+                            <span>{{ $isArabic ? 'خيارات الدفع' : 'Payment options' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- partners -->
+    <section class="partners partners-section sectionPadding">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center heading section-header">
+                    <h2 class="mb-4">{{ $isArabic ? 'شركاؤنا في النجاح' : 'Our Success Partners' }}</h2>
+                    <p>{{ $isArabic ? 'نفخر بشراكاتنا مع أفضل شركات التأمين في المملكة لتقديم أفضل الخدمات والعروض التأمينية لعملائنا' : 'We are proud of our partnerships with the best insurance companies in the Kingdom to provide the best insurance services and offers to our customers' }}</p>
+                </div>
+            </div>
+            <div class="row mt-5 justify-content-center">
+                <div class="col-12">
+                    <div class="componies_wrapper partners-grid-9">
+                        <div class="partnerItem partner-logo-container">
+                            <img src="{{ asset('style_files/frontend/img/partner/Tawuniya.svg') }}" alt="{{ $isArabic ? 'التعاونية' : 'Tawuniya' }}" loading="lazy" title="{{ $isArabic ? 'شركة التعاونية للتأمين' : 'Tawuniya Insurance Company' }}">
+                        </div>
+                        <div class="partnerItem partner-logo-container">
+                            <img src="{{ asset('style_files/frontend/img/partner/AlRajhi.svg') }}" alt="{{ $isArabic ? 'الراجحي' : 'AlRajhi' }}" loading="lazy" title="{{ $isArabic ? 'شركة الراجحي للتأمين التعاوني' : 'AlRajhi Cooperative Insurance Company' }}">
+                        </div>
+                        <div class="partnerItem partner-logo-container">
+                            <img src="{{ asset('style_files/frontend/img/partner/SAICO.svg') }}" alt="{{ $isArabic ? 'سايكو' : 'SAICO' }}" loading="lazy" title="{{ $isArabic ? 'الشركة السعودية الهندية للتأمين' : 'Saudi Indian Insurance Company' }}">
+                        </div>
+                        <div class="partnerItem partner-logo-container">
+                            <img src="{{ asset('style_files/frontend/img/partner/Malath.svg') }}" alt="{{ $isArabic ? 'ملاذ' : 'Malath' }}" loading="lazy" title="{{ $isArabic ? 'شركة ملاذ للتأمين وإعادة التأمين' : 'Malath Insurance & Reinsurance Company' }}">
+                        </div>
+                        <div class="partnerItem partner-logo-container">
+                            <img src="{{ asset('style_files/frontend/img/partner/Walaa.svg') }}" alt="{{ $isArabic ? 'ولاء' : 'Walaa' }}" loading="lazy" title="{{ $isArabic ? 'شركة ولاء للتأمين' : 'Walaa Insurance Company' }}">
+                        </div>
+                        <div class="partnerItem partner-logo-container">
+                            <img src="{{ asset('style_files/frontend/img/partner/Salama.svg') }}" alt="{{ $isArabic ? 'سلامة' : 'Salama' }}" loading="lazy" title="{{ $isArabic ? 'شركة سلامة للتأمين' : 'Salama Insurance Company' }}">
+                        </div>
+                        <div class="partnerItem partner-logo-container">
+                            <img src="{{ asset('style_files/frontend/img/partner/AXA.svg') }}" alt="{{ $isArabic ? 'أكسا' : 'AXA' }}" loading="lazy" title="{{ $isArabic ? 'شركة أكسا للتأمين التعاوني' : 'AXA Cooperative Insurance Company' }}">
+                        </div>
+                        <div class="partnerItem partner-logo-container">
+                            <img src="{{ asset('style_files/frontend/img/partner/Allianz.svg') }}" alt="{{ $isArabic ? 'أليانز' : 'Allianz' }}" loading="lazy" title="{{ $isArabic ? 'شركة أليانز السعودية الفرنسية' : 'Allianz Saudi Fransi Company' }}">
+                        </div>
+                        <div class="partnerItem partner-logo-container">
+                            <img src="{{ asset('style_files/frontend/img/partner/SaudiEnaya.svg') }}" alt="{{ $isArabic ? 'عناية' : 'Saudi Enaya' }}" loading="lazy" title="{{ $isArabic ? 'الشركة السعودية للتأمين الصحي' : 'Saudi Health Insurance Company' }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="overlay">
+        <div class="cv-spinner">
+            <div class="spinnerContainer">
+                <img loading="lazy" src="{{ asset('style_files/frontend/img/Bcare-logo.svg') }}" alt="">
+                <span class="text-black mx-2">{{ $isArabic ? 'جاري التحميل ...' : 'Loading...' }}</span>
+                <span class="spinner"></span>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* ============================================
+           CSS Variables - BCare Brand Colors
+           ============================================ */
+        :root {
+            --primary-blue: #156595;
+            --secondary-blue: #1a7ba8;
+            --hero-blue: #2B6B9D;
+            --orange: #FFA629;
+            --light-gray: #F8F9FA;
+            --border-gray: #E0E0E0;
+            --text-dark: #333333;
+            --text-light: #666666;
+            --white: #ffffff;
+            --error-red: #dc3545;
+            --success-green: #28a745;
+        }
+
+        /* Global text rendering optimization */
+        html, body {
+            text-rendering: optimizeSpeed;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .bc-skin {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+        /* Material Icons Support */
+        .material-icons {
+            font-family: 'Material Icons';
+            font-weight: normal;
+            font-style: normal;
+            font-size: 24px;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            display: inline-block;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            -webkit-font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .formTabs .tab-content,
+        .formTabs .tab-content-nested,
+        .formTabs .tab-content-nested-child {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .formTabs .tab-content:first-of-type,
+        .formTabs .tab-content-nested:first-of-type,
+        .formTabs .tab-content-nested-child:first-of-type {
+            display: block !important;
+            opacity: 1;
+        }
+
+        .formTabs .tab-content.active-tab,
+        .formTabs .tab-content-nested.active-nested,
+        .formTabs .tab-content-nested-child.active-child {
+            display: block !important;
+            opacity: 1;
+        }
+
+        /* تحسين container التابات */
+        .formTabs .tabs {
+            background: transparent;
+            padding: 0;
+            margin: 0;
+            max-width: 100%;
+        }
+
+        /* Tabs Section Styling */
+        .tabs-section {
+            background: #fff;
+            padding: 30px 0 0 0;
+            margin-bottom: 0;
+            position: sticky;
+            top: 0;
+            width: 100%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            z-index: 100;
+        }
+
+            /* Separator */
+            .bg-\\[\\#EBEBEB\\] {
+                background-color: #EBEBEB;
+            }
+
+            .h-\\[35px\\] {
+                height: 35px;
+            }
+
+        .tabs-section .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* BCare Navigation Tabs */
+        /* ==========================================
+           BCare Insurance Tabs Styles (Unique Classes)
+           ========================================== */
+        
+        .bcare-insurance-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 40px;                   /* زيادة المسافة بين الأيقونات */
+            border-bottom: 2px solid #EBEBEB;
+            padding: 0 40px;
+            margin: 0 auto;
+            max-width: 1100px;
+            list-style: none;
+            flex-wrap: nowrap !important;
+            overflow-x: hidden;
+        }
+
+        .bcare-insurance-tabs .bcare-tab-item {
+            margin: 0;
+            padding: 0;
+            flex: 1;                     /* Equal width distribution */
+            flex-shrink: 0;              /* Prevent items from shrinking */
+            min-width: 0;                /* Allow flex items to shrink if needed */
+        }
+
+        .bcare-tab-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 15px 10px 12px 10px;
+            text-decoration: none;
+            color: inherit;
+            font-size: 16px;
+            font-weight: 500;
+            border: none;
+            background: transparent;
+            position: relative;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .bcare-tab-link:hover {
+            color: #146394;
+        }
+
+        .bcare-tab-link.active {
+            /* active state is driven by icon/text colors + notch */
+        }
+
+        /* small yellow notch under active tab (centered) */
+        .bcare-tab-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 6px;
+            border-radius: 4px 4px 0 0;
+            background: transparent;
+            transition: background 0.25s ease;
+        }
+
+        .bcare-tab-link.active::after {
+            background: #FAA62E;
+        }
+
+            .bcare-tab-link .tab-icon {
+                width: 32px;
+                height: 32px;
+                transition: all 0.3s ease;
+                color: #9CA3AF; /* default icon color */
+            }
+
+            .bcare-tab-link:hover .tab-icon {
+                transform: scale(1.1);
+            }
+
+            .bcare-tab-link.active .tab-icon {
+                transform: scale(1.15);
+                color: #FF4081; /* active icon pink */
+            }
+
+        .bcare-tab-link .tab-text {
+            font-size: 15px;
+            font-weight: 600;
+            color: #9CA3AF; /* default text color */
+            white-space: nowrap;  /* Prevent text wrapping */
+            overflow: hidden;
+            text-overflow: ellipsis;  /* Show ... if text is too long */
+        }
+
+        .bcare-tab-link.active .tab-text {
+            color: #146394; /* active text blue */
+        }
+
+        /* Form Section */
+        .form-section {
+            background: #F8F9FA;
+            padding: 40px 0;
+            margin-top: 0;
+        }
+
+        .form-section .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .form-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 35px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Form Type Tabs */
+        .form-type-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 35px;
+            justify-content: flex-start;
+        }
+
+        .form-type-btn {
+            padding: 8px 20px;           /* تصغير أكثر لمنع تضارب النصوص */
+            border: 2px solid #146394;
+            background: #F5E6D3;
+            color: #146394;
+            font-size: 11px;             /* تصغير من 13px إلى 11px للعربي */
+            font-weight: 700;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;            /* تصغير العرض الأدنى */
+            white-space: nowrap;         /* منع كسر النص */
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* تصغير حجم الخط للنص الإنجليزي في الأزرار */
+        html[lang="en"] .form-type-btn {
+            font-size: 10px;             /* تصغير من 11px إلى 10px */
+            padding: 8px 18px;           /* تصغير padding */
+        }
+
+        .form-type-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(20, 99, 148, 0.2);
+        }
+
+        .form-type-btn.active {
+            background: #146394;
+            color: #fff;
+            border-color: #146394;
+        }
+
+        /* Form Grid - 4 Columns */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            position: relative;
+        }
+
+        .form-col {
+            position: relative;
+        }
+
+        /* Vertical Separator Lines */
+        .form-col:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            inset-inline-start: calc(100% + 15px); /* يعمل مع RTL/LTR */
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: #EBEBEB;
+        }
+
+        .form-col-small {
+            /* For smaller columns if needed */
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #146394;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* RTL/LTR Support for labels */
+        .rtl .form-label {
+            text-align: right;
+            direction: rtl;
+        }
+
+        .ltr .form-label {
+            text-align: left;
+            direction: ltr;
+        }
+
+        .form-label.required::after {
+            content: ' *';
+            color: #DC2626;
+        }
+
+        /* Info Tooltip */
+        .label-with-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+        }
+
+        .info-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            background: rgba(21, 101, 149, 0.1);
+            border-radius: 50%;
+            cursor: help;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .info-icon:hover {
+            background: rgba(21, 101, 149, 0.2);
+            transform: scale(1.1);
+        }
+
+        .info-icon svg {
+            width: 12px;
+            height: 12px;
+            fill: #156595;
+        }
+
+        .info-tooltip {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-5px);
+            margin-bottom: 8px;
+            padding: 10px 14px;
+            background: #1F2937;
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 1.5;
+            border-radius: 6px;
+            white-space: nowrap;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: #1F2937;
+        }
+
+        .info-icon:hover .info-tooltip {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Input with Icon Inside - Like BCare */
+        .input-with-icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-with-icon .form-input {
+            width: 100%;
+            padding-inline-start: 45px; /* مساحة للأيقونة - يعمل مع RTL/LTR */
+        }
+
+        .info-icon-inside {
+            position: absolute;
+            inset-inline-start: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: rgba(21, 101, 149, 0.1);
+            border-radius: 50%;
+            cursor: help;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .info-icon-inside:hover {
+            background: rgba(21, 101, 149, 0.2);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .info-icon-inside svg {
+            width: 14px;
+            height: 14px;
+            fill: #156595;
+        }
+
+        .info-icon-inside .info-tooltip {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%) translateY(-5px);
+            padding: 10px 14px;
+            background: #1F2937;
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 1.5;
+            border-radius: 6px;
+            white-space: nowrap;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            pointer-events: none;
+        }
+
+        .info-icon-inside .info-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: #1F2937;
+        }
+
+        .info-icon-inside:hover .info-tooltip {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Radio Groups */
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #1F2937;
+            font-weight: 500;
+        }
+
+        .radio-label input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #FF4081;
+            cursor: pointer;
+        }
+
+        /* Form Inputs */
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #D2D2D2;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #1F2937;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+
+        /* RTL/LTR Support for inputs */
+        .rtl .form-input {
+            text-align: right;
+            direction: rtl;
+        }
+
+        .ltr .form-input {
+            text-align: left;
+            direction: ltr;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #146394;
+            box-shadow: 0 0 0 3px rgba(20, 99, 148, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #9CA3AF;
+        }
+
+        /* Captcha Row - horizontal layout */
+        .captcha-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Captcha Container */
+        .captcha-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: #F8F9FA;
+            border-radius: 8px;
+            border: 1px solid #D2D2D2;
+            flex-shrink: 0;
+            height: 48px;
+        }
+
+        #captcha-canvas {
+            border-radius: 6px;
+            background: #fff;
+        }
+
+        .captcha-refresh {
+            padding: 8px;
+            background: #146394;
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .captcha-refresh:hover {
+            background: #0F2040;
+            transform: scale(1.05);
+        }
+
+        .captcha-refresh svg {
+            display: block;
+        }
+
+        .captcha-input {
+            flex: 1;
+            min-width: 100px;
+            height: 48px;
+        }
+
+        /* Checkbox Label */
+        .checkbox-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #4B5563;
+            line-height: 1.6;
+        }
+
+        /* RTL/LTR Support for checkboxes */
+        .rtl .checkbox-label {
+            flex-direction: row-reverse;
+            text-align: right;
+            direction: rtl;
+        }
+
+        .ltr .checkbox-label {
+            flex-direction: row;
+            text-align: left;
+            direction: ltr;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #146394;
+            cursor: pointer;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .checkbox-text {
+            flex: 1;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 16px 24px;
+            background: #FAA62E;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .submit-btn:disabled {
+            background: #F3F4F6;
+            color: #9CA3AF;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .submit-btn:hover {
+            background: #F9A825;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(250, 166, 46, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn .btn-icon {
+            font-size: 20px;
+        }
+
+        /* Error Messages */
+        .error-message {
+            color: #DC2626;
+            font-size: 12px;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* RTL/LTR Support for general text elements */
+        .rtl h1, .rtl h2, .rtl h3, .rtl h4, .rtl h5, .rtl h6,
+        .rtl p, .rtl span, .rtl div, .rtl label {
+            text-align: right;
+            direction: rtl;
+        }
+
+        .ltr h1, .ltr h2, .ltr h3, .ltr h4, .ltr h5, .ltr h6,
+        .ltr p, .ltr span, .ltr div, .ltr label {
+            text-align: left;
+            direction: ltr;
+        }
+
+        /* Keep specific elements always LTR */
+        .rtl .material-icons,
+        .ltr .material-icons {
+            direction: ltr;
+        }
+
+
+        /* Custom Input Error - Angular Style */
+        .custom-input-error {
+            color: #DC2626;
+            font-size: 12px;
+            margin-top: 6px;
+            display: block;
+            font-weight: 400;
+            line-height: 1.4;
+        }
+
+        .custom-input-error_member {
+            /* Additional styling for member-specific errors */
+            padding: 6px 10px;
+            background: rgba(220, 38, 38, 0.05);
+            border-right: 3px solid #DC2626;
+            border-radius: 4px;
+        }
+
+        /* تحسين تباعد النماذج */
+        .formTabs .form {
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 15px;
+            margin-top: 25px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        /* تحسين عرض الحقول - BCare Style */
+        .inputGroup {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .inputGroup label {
+            display: block;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: 0.3px;
+        }
+
+        .inputGroup label strong.text-danger {
+            font-weight: 400;
+            font-size: 13px;
+        }
+
+        .inputGroup .form-control {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #ffffff;
+            font-family: inherit;
+        }
+
+        .inputGroup .form-control:hover {
+            border-color: #cbd5e0;
+        }
+
+        .inputGroup .form-control:focus {
+            border-color: #146394;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(20, 99, 148, 0.12);
+            background: #fff;
+            transform: translateY(-1px);
+        }
+
+        .inputGroup .form-control::placeholder {
+            color: #a0aec0;
+            font-size: 14px;
+        }
+
+        /* تحسين رسائل الخطأ */
+        .inputGroup .text-danger {
+            color: #e53e3e;
+            font-size: 13px;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* تحسين أزرار التابات الرئيسية - BCare Style */
+        .formTabs .tab-links {
+            display: flex !important;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 40px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .formTabs .tab-links li {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .formTabs .tab-links a {
+            display: flex !important;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 25px 15px;
+            background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            color: #146394;
+            font-weight: 600;
+            font-size: 15px;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .formTabs .tab-links a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #146394 0%, #0F2040 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 0;
+        }
+
+        .formTabs .tab-links a .image,
+        .formTabs .tab-links a span {
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+
+        .formTabs .tab-links a:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(20, 99, 148, 0.25);
+            border-color: #146394;
+        }
+
+        .formTabs .tab-links a.active {
+            background: linear-gradient(135deg, #146394 0%, #0F2040 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 25px rgba(20, 99, 148, 0.35);
+            transform: translateY(-3px);
+        }
+
+        .formTabs .tab-links a.active::before {
+            opacity: 1;
+        }
+
+        .formTabs .tab-links a .image {
+            width: 70px;
+            height: 70px;
+            margin-bottom: 12px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .formTabs .tab-links a.active .image {
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .formTabs .tab-links a img {
+            max-width: 40px;
+            height: auto;
+            filter: brightness(0.8);
+        }
+
+        .formTabs .tab-links a.active img {
+            filter: brightness(1) contrast(1.1);
+        }
+
+        /* تحسين التابات الفرعية - BCare Style */
+        .formTabs .tab-links-nested,
+        .formTabs .tab-links-nested-child {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin: 30px 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .formTabs .tab-links-nested a,
+        .formTabs .tab-links-nested-child a {
+            padding: 18px 25px;
+            text-align: center;
+            background: #ffffff;
+            border: 2px solid #146394;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            color: #146394;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .formTabs .tab-links-nested a::before,
+        .formTabs .tab-links-nested-child a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .formTabs .tab-links-nested a:hover::before,
+        .formTabs .tab-links-nested-child a:hover::before {
+            left: 100%;
+        }
+
+        .formTabs .tab-links-nested a:hover,
+        .formTabs .tab-links-nested-child a:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(20, 99, 148, 0.25);
+            background: #f0f8ff;
+        }
+
+        .formTabs .tab-links-nested a.active,
+        .formTabs .tab-links-nested-child a.active {
+            background: linear-gradient(135deg, #146394 0%, #0F2040 100%);
+            color: #ffffff;
+            border-color: #0F2040;
+            box-shadow: 0 6px 20px rgba(20, 99, 148, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .formTabs .tab-links-nested a.active:hover,
+        .formTabs .tab-links-nested-child a.active:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(20, 99, 148, 0.4);
+        }
+
+        /* تحسين زر الإرسال - BCare Style */
+        .formTabs .submit {
+            background: linear-gradient(135deg, #FAA62E 0%, #F9A825 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 18px;
+            font-weight: 800;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%;
+            max-width: 350px;
+            margin: 30px auto 10px;
+            display: block;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(250, 166, 46, 0.3);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .formTabs .submit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .formTabs .submit:hover::before {
+            left: 100%;
+        }
+
+        .formTabs .submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(250, 166, 46, 0.45);
+            background: linear-gradient(135deg, #F9A825 0%, #E89700 100%);
+        }
+
+        .formTabs .submit:active {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(250, 166, 46, 0.35);
+        }
+
+        .formTabs .submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* تحسين عرض الكابتشا - BCare Style */
+        .formTabs .captcha {
+            border: 3px solid #e1e8ed;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            background: #f8f9fa;
+        }
+
+        .formTabs .refresh-captcha {
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #146394 0%, #0F2040 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-inline-end: 12px; /* يعمل مع RTL/LTR */
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(20, 99, 148, 0.25);
+        }
+
+        .formTabs .refresh-captcha:hover {
+            background: linear-gradient(135deg, #0F2040 0%, #0A152B 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(20, 99, 148, 0.35);
+        }
+
+        .formTabs .refresh-captcha:active {
+            transform: translateY(0);
+        }
+
+        .formTabs .refresh-captcha i {
+            font-size: 16px;
+        }
+
+        .formTabs input[type="checkbox"] {
+            width: 24px; /* زيادة حجم checkbox للمس الأفضل */
+            height: 24px;
+            margin-inline-start: 12px; /* يعمل مع RTL/LTR */
+            cursor: pointer;
+            accent-color: #146394;
+            border-radius: 4px;
+        }
+
+        .formTabs label.lable {
+            display: inline;
+            margin-inline-end: 8px; /* يعمل مع RTL/LTR */
+            cursor: pointer;
+            line-height: 1.9;
+            font-size: 14px;
+            color: #4a5568;
+            user-select: none;
+        }
+
+        .formTabs .col-md-12.mb-3 {
+            background: #f7fafc;
+            padding: 18px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .formTabs h2 {
+            color: #0F2040;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #146394;
+            position: relative;
+        }
+
+        .formTabs h2::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            inset-inline-start: 0; /* يعمل مع RTL/LTR */
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, #FAA62E, transparent);
+        }
+
+        /* Responsive Design - Enhanced for All Devices */
+
+        /* Desktop Large - 1440px and above */
+        @media (min-width: 1441px) {
+            .form-grid {
+                max-width: 1400px;
+                margin: 0 auto;
+            }
+        }
+
+        /* Desktop Standard - 1366px to 1440px */
+        @media (max-width: 1440px) {
+            .form-card {
+                padding: 32px;
+            }
+        }
+
+        /* Desktop Small - 1024px to 1366px */
+        @media (max-width: 1366px) {
+            .form-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 28px;
+            }
+        }
+
+        /* Laptop/Tablet Landscape - 1024px */
+        @media (max-width: 1200px) {
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 25px;
+            }
+
+            .form-col:nth-child(2)::after {
+                display: none;
+            }
+        }
+
+        /* Tablet Landscape - 992px */
+        @media (max-width: 992px) {
+            .bcare-insurance-tabs {
+                gap: 20px;           /* مسافة معتدلة للتابلت */
+                padding: 0 15px;
+                flex-wrap: nowrap !important;
+                justify-content: center;
+            }
+
+            .bcare-insurance-tabs .bcare-tab-item {
+                flex: 1;
+            }
+
+            .bcare-tab-link {
+                padding: 14px 8px 20px 8px;
+                font-size: 15px;
+                min-height: 48px;  /* Improved touch target */
+            }
+
+            .bcare-tab-link .tab-icon {
+                width: 30px;
+                height: 30px;
+            }
+
+            .bcare-tab-link::after {
+                width: 50px;
+                bottom: 0px;
+                height: 6px;
+            }
+
+            .form-card {
+                padding: 25px;
+            }
+
+            .form-grid {
+                gap: 20px;
+            }
+        }
+
+        /* iPad & Tablet Portrait - 834px */
+        @media (max-width: 834px) {
+            .tabs-section {
+                padding: 20px 0 0 0;
+            }
+
+            .form-section {
+                padding: 35px 0;
+            }
+
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 18px;
+            }
+
+            .form-label {
+                font-size: 15px;
+            }
+
+            .form-input {
+                padding: 13px 16px;
+                font-size: 15px;
+            }
+        }
+
+        /* Tablet Small - 768px */
+        @media (max-width: 768px) {
+            .tabs-section {
+                padding: 20px 0 0 0;
+            }
+
+            .tabs-section .container {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .bcare-insurance-tabs {
+                margin: 0 auto;
+            }
+
+            .form-section {
+                margin-top: 0;
+            }
+
+            .bcare-insurance-tabs {
+                gap: 15px;           /* مسافة معقولة للتابلت الصغير */
+                padding: 0 10px;
+                flex-wrap: nowrap !important;
+                justify-content: center;
+                max-width: 100%;
+            }
+
+            .bcare-insurance-tabs .bcare-tab-item {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .bcare-tab-link {
+                padding: 12px 6px 18px 6px;
+                font-size: 14px;
+                gap: 6px;
+                white-space: nowrap;
+                min-height: 46px;  /* Improved touch target */
+            }
+
+            .bcare-tab-link .tab-icon {
+                width: 26px;
+                height: 26px;
+            }
+
+            .bcare-tab-link::after {
+                width: 45px;
+                bottom: 0px;
+                height: 5px;
+            }
+
+            .form-section {
+                padding: 30px 0;
+                margin-top: 0;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+            .form-type-tabs {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .form-type-btn {
+                width: 100%;
+                min-width: auto;
+                min-height: 48px;  /* Improved touch target */
+                padding: 12px 20px;     /* تقليل padding للهاتف */
+                font-size: 11px;        /* تصغير الخط للعربي في الموبايل */
+                white-space: normal;    /* السماح بالنص أن يكون في سطرين إذا لزم */
+                line-height: 1.3;
+            }
+            
+            html[lang="en"] .form-type-btn {
+                font-size: 10px;        /* تصغير الخط للإنجليزي في الموبايل */
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .form-col::after {
+                display: none !important;
+            }
+
+            .submit-btn {
+                padding: 16px 20px;
+                min-height: 48px;  /* Improved touch target */
+                font-size: 16px;
+            }
+
+            .formTabs .tab-links a {
+                flex-direction: row;
+                justify-content: flex-start;
+                padding: 18px 20px;
+                gap: 15px;
+                min-height: 48px;  /* Improved touch target */
+            }
+
+            .formTabs .tab-links a .image {
+                margin-bottom: 0;
+                width: 50px;
+                height: 50px;
+            }
+
+            .formTabs .tab-links a img {
+                max-width: 30px;
+            }
+
+            .formTabs .tab-links-nested,
+            .formTabs .tab-links-nested-child {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .formTabs .tab-links-nested a,
+            .formTabs .tab-links-nested-child a {
+                padding: 16px 20px;
+                min-height: 48px;  /* Improved touch target */
+                font-size: 15px;
+            }
+
+            .formTabs .form {
+                padding: 20px 15px;
+            }
+
+            .formTabs h2 {
+                font-size: 20px;
+            }
+
+            .formTabs .submit {
+                max-width: 100%;
+                padding: 18px 30px;
+                min-height: 52px;  /* Improved touch target */
+                font-size: 17px;
+            }
+
+            .inputGroup .form-control {
+                padding: 14px 15px;
+                font-size: 15px;
+            }
+
+            .spinnerContainer {
+                padding: 30px 30px;
+            }
+
+            .spinnerContainer img {
+                width: 80px;
+            }
+
+            /* Improve checkbox and radio sizes */
+            input[type="checkbox"],
+            input[type="radio"] {
+                min-width: 24px !important;
+                min-height: 24px !important;
+                width: 24px !important;
+                height: 24px !important;
+            }
+
+            .radio-label input[type="radio"] {
+                width: 24px !important;
+                height: 24px !important;
+            }
+
+            .checkbox-label input[type="checkbox"] {
+                width: 24px !important;
+                height: 24px !important;
+            }
+        }
+
+        /* Mobile Large - iPhone Pro Max (414px) */
+        @media (max-width: 414px) {
+            .bcare-tab-link {
+                padding: 12px 5px 16px 5px;
+                font-size: 14px;
+                min-height: 44px;  /* Meet Apple guidelines */
+            }
+
+            .bcare-tab-link .tab-icon {
+                width: 24px;
+                height: 24px;
+            }
+
+            .form-label {
+                font-size: 14px;
+            }
+
+            .form-input {
+                padding: 12px 14px;
+                font-size: 14px;  /* Minimum for accessibility */
+            }
+
+            .submit-btn {
+                padding: 14px 18px;
+                min-height: 48px;  /* Improved touch target */
+                font-size: 15px;
+            }
+        }
+
+        /* Mobile Standard - iPhone 12/13/14 (390px) */
+        @media (max-width: 390px) {
+            .bcare-insurance-tabs {
+                padding: 0 8px 10px 8px;
+                gap: 12px;         /* مسافة جيدة للموبايل */
+            }
+
+            .bcare-tab-link {
+                font-size: 13px;
+                padding: 10px 4px 14px 4px;
+                min-height: 44px;  /* Meet Apple guidelines */
+            }
+
+            .bcare-tab-link .tab-text {
+                white-space: nowrap;
+                font-size: 13px;
+            }
+
+            html[lang="en"] .bcare-tab-link .tab-text {
+                font-size: 11px;
+                font-weight: 600;
+            }
+
+            .bcare-tab-link::after {
+                width: 40px;
+                bottom: 0px;
+                height: 4px;
+            }
+
+            .form-card {
+                padding: 16px;
+                border-radius: 12px;
+            }
+            }
+
+            .form-label {
+                font-size: 14px;
+            }
+
+            .form-input {
+                padding: 12px 14px;
+                font-size: 14px;  /* Minimum for accessibility */
+                min-height: 44px;
+            }
+
+            .submit-btn {
+                padding: 14px 18px;
+                min-height: 48px;
+                font-size: 15px;
+            }
+
+            .formTabs .submit {
+                padding: 16px 30px;
+                min-height: 52px;
+                font-size: 16px;
+            }
+
+            .itemList .item img {
+                max-width: 52px !important;
+            }
+
+            .itemList .item {
+                padding: 16px 12px;
+            }
+
+            .itemList .item span {
+                font-size: 14px;
+            }
+        }
+
+        /* Mobile Regular - iPhone SE/8 (375px) */
+        @media (max-width: 375px) {
+            .bcare-nav-tabs {
+                gap: 6px;
+            }
+
+            .nav-tab-link {
+                font-size: 13px;
+                padding: 10px 4px 14px 4px;
+                min-height: 44px;
+            }
+
+            .nav-tab-link .tab-icon {
+                width: 22px;
+                height: 22px;
+            }
+
+            .nav-tab-link .tab-text {
+                font-size: 12px;
+            }
+
+            html[lang="en"] .bcare-tab-link .tab-text {
+                font-size: 10.5px;
+                font-weight: 600;
+                letter-spacing: -0.2px;
+            }
+
+            .form-input {
+                font-size: 14px;  /* Keep accessible */
+                min-height: 44px;
+            }
+
+            .spinnerContainer {
+                padding: 25px 20px;
+            }
+
+            .spinnerContainer img {
+                width: 70px;
+            }
+        }
+
+        /* Mobile Samsung/Android (360px) */
+        @media (max-width: 360px) {
+            .bcare-insurance-tabs {
+                gap: 8px;          /* مسافة قليلة للشاشات الصغيرة جداً */
+                overflow-x: hidden;
+                padding: 0 5px 10px 5px;
+                flex-wrap: nowrap !important;
+            }
+
+            .bcare-insurance-tabs .bcare-tab-item {
+                flex: 1;
+                flex-shrink: 0;
+                min-width: 0;
+            }
+
+            .bcare-tab-link {
+                font-size: 12px;
+                padding: 10px 3px 14px 3px;
+                white-space: nowrap;
+                min-height: 44px;  /* Maintain touch target */
+            }
+
+            .bcare-tab-link .tab-icon {
+                width: 22px;
+                height: 22px;
+            }
+
+            .bcare-tab-link .tab-text {
+                white-space: nowrap;
+                font-size: 12px;
+            }
+
+            html[lang="en"] .bcare-tab-link .tab-text {
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: -0.3px;
+            }
+
+            .bcare-tab-link::after {
+                width: 35px;
+                bottom: 0px;
+                height: 4px;
+            }
+
+            .form-card {
+                padding: 15px;
+            }
+
+            .form-label {
+                font-size: 14px;
+            }
+
+            .form-input {
+                padding: 12px 14px;
+                font-size: 14px;  /* Maintain accessibility */
+                min-height: 44px;
+            }
+
+            .submit-btn {
+                padding: 14px 18px;
+                min-height: 48px;
+                font-size: 15px;
+            }
+
+            .itemList .item img {
+                max-width: 50px !important;
+            }
+
+            .itemList .item {
+                padding: 15px 10px;
+            }
+
+            .itemList .item span {
+                font-size: 14px;
+            }
+        }
+
+        /* Extra Small - 320px and below */
+        @media (max-width: 320px) {
+            .nav-tab-link {
+                font-size: 11px;
+                padding: 8px 2px 12px 2px;
+                min-height: 44px;  /* Still maintain touch target */
+            }
+
+            .nav-tab-link .tab-icon {
+                width: 20px;
+                height: 20px;
+            }
+
+            .nav-tab-link .tab-text {
+                font-size: 11px;
+            }
+
+            .form-input {
+                font-size: 14px;  /* Never go below 14px */
+                min-height: 44px;
+            }
+
+            .submit-btn {
+                min-height: 48px;
+                font-size: 15px;
+            }
+        }
+
+        /* BCare Defender Slider - طبق الأصل من الصورة */
+        .bcare-defender-slider {
+            background: linear-gradient(135deg, #2b6a99 0%, #1e5278 100%);
+            padding: 0;
+            margin: 0;
+            min-height: 450px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .defender-promo-container {
+            width: 100%;
+            max-width: 100%;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .defender-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .defender-main-title {
+            font-family: 'Cairo', 'GE Dinar One', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0 0 30px 0;
+            text-align: center;
+            line-height: 1.5;
+            max-width: 900px;
+            margin-inline: auto; /* يعمل مع RTL/LTR */
+        }
+
+        .defender-cars-image {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .defender-cars-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        /* Tablet */
+        @media (max-width: 768px) {
+            .bcare-defender-slider {
+                min-height: 350px;
+                padding: 30px 15px;
+            }
+
+            .defender-main-title {
+                font-size: 1.6rem;
+                margin-bottom: 25px;
+            }
+
+            .defender-cars-image {
+                max-width: 500px;
+            }
+
+            /* تصغير أيقونات itemList على التابلت */
+            .itemList .item img {
+                max-width: 55px !important;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 480px) {
+            .bcare-defender-slider {
+                min-height: 280px;
+                padding: 25px 15px;
+            }
+
+            .defender-main-title {
+                font-size: 1.3rem;
+                margin-bottom: 20px;
+                margin-top: 40px;        /* إبعاد العنوان عن الرأس */
+                line-height: 1.4;
+            }
+
+            .defender-cars-image {
+                max-width: 100%;
+                padding: 0 10px;
+            }
+        }
+
+        /* Extra Small */
+        @media (max-width: 380px) {
+            .defender-main-title {
+                font-size: 1.1rem;
+            }
+
+            .bcare-defender-slider {
+                min-height: 250px;
+            }
+        }
+
+        /* Floating Buttons */
+        .floating-btn {
+            position: fixed;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            border: none;
+        }
+
+        .floating-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .scroll-top-btn {
+            bottom: 30px;
+            inset-inline-end: 30px; /* يعمل مع RTL/LTR */
+            background: #146394;
+            color: #fff;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .scroll-top-btn.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .scroll-top-btn:hover {
+            background: #0F2040;
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            inset: 0; /* اختصار لـ top, right, bottom, left - يعمل مع RTL/LTR */
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-content {
+            background: #fff;
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .loading-logo {
+            width: 120px;
+            height: auto;
+            margin-bottom: 20px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .loading-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #146394;
+            margin-bottom: 20px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top-color: #FAA62E;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+
+        /* Remove number input spinners */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        /* Captcha refresh animation */
+        .captcha-refresh.spinning {
+            animation: spin 0.6s ease-in-out;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Loading spinner */
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(21, 101, 149, 0.1);
+            border-top-color: var(--primary-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto 0;
+        }
+
+        .swal2-icon.swal2-success.swal2-icon-show,
+        .swal2-icon.swal2-success,
+        .swal2-success-circular-line-left,
+        .swal2-success-circular-line-right,
+        .swal2-success-fix,
+        .swal2-success-ring,
+        .swal2-icon {
+            display: none !important;
+        }
+
+        .swal2-icon.swal2-error,
+        .swal2-icon.swal2-warning,
+        .swal2-icon.swal2-info,
+        .swal2-icon.swal2-question {
+            display: flex !important;
+        }
+
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            display: none;
+        }
+
+        .cv-spinner {
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .spinnerContainer {
+            background: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .spinnerContainer img {
+            width: 120px;
+            height: auto;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+                .spinnerContainer .text-black {
+            font-size: 18px;
+            font-weight: 600;
+            color: #146394;
+            margin: 0;
+        }        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #FAA62E;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+
+        .swal2-popup {
+            border-radius: 15px;
+            padding: 30px;
+        }
+
+        .swal2-title {
+            color: #146394;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .swal2-html-container {
+            font-size: 16px;
+            color: #333;
+        }
+
+        .swal2-confirm {
+            background-color: #FAA62E !important;
+            border-radius: 8px;
+            padding: 10px 30px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .swal2-confirm:hover {
+            background-color: #F9A825 !important;
+        }
+
+        /* ============================================
+           BCare form visual overrides (compact)
+           - Segmented tabs: نقل ملكية / تأمين جديد
+           - Registration toggle: استمارة / بطاقة جمركية
+           These override earlier defaults without importing
+           third‑party vendor/UA styles.
+        ============================================ */
+        /* Slider background color per request */
+        section.slider {
+            background-color: #146394; /* BCare blue */
+        }
+        /* Segmented tabs (form type) */
+        .form-type-tabs {
+            gap: 6px;               /* tighter, like BCare */
+            background: #e5e7eb;    /* light grey rail */
+            padding: 4px;
+            border-radius: 8px;
+        }
+        .form-type-btn {
+            flex: 1 1 0;
+            height: 40px;
+            min-width: 0;           /* allow equal shrink */
+            border: none;
+            border-radius: 8px;
+            background: #e5e7eb;
+            color: #6b7280;         /* grey text */
+            font-weight: 700;
+            font-size: 11px;        /* تصغير من 14px إلى 11px */
+            letter-spacing: .1px;
+            padding: 8px 12px;      /* تصغير padding */
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        html[lang="en"] .form-type-btn {
+            font-size: 10px;        /* تصغير للإنجليزي */
+        }
+        
+        .form-type-btn.active {
+            background: #146394;    /* BCare blue */
+            color: #fff;
+            box-shadow: none;
+        }
+
+        /* Registration radios styled as pills */
+        .radio-group {
+            display: flex;
+            gap: 6px;
+        }
+        .radio-label {
+            flex: 1 1 0;
+        }
+        /* hide native radio, style sibling span */
+        .radio-label input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .radio-label span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 40px;
+            width: 100%;
+            padding: 0 16px;
+            border-radius: 8px;
+            background: #e5e7eb;
+            color: #6b7280;
+            font-weight: 700;
+            position: relative;
+            user-select: none;
+            transition: background-color .2s ease, color .2s ease;
+        }
+        .radio-label input[type="radio"]:checked + span {
+            background: #146394;    /* active pill */
+            color: #fff;
+        }
+        .radio-label input[type="radio"]:checked + span::after {
+            content: '';
+            position: absolute;
+            inset-inline-end: 10px; /* logical right (RTL/LTR) */
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #FAA62E;    /* orange dot */
+            box-shadow: 0 0 0 2px rgba(255,255,255,0.35) inset;
+        }
+
+        /* Force tabs to stay side‑by‑side on small screens */
+        @media (max-width: 768px) {
+            .form-type-tabs { flex-direction: row !important; gap: 6px; }
+            .form-type-btn { 
+                width: auto; 
+                min-width: 0; 
+                flex: 1 1 0; 
+                height: 38px; 
+                font-size: 10px;        /* تصغير من 13px إلى 10px */
+                padding: 6px 10px;      /* تصغير padding */
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            
+            html[lang="en"] .form-type-btn {
+                font-size: 9px;         /* تصغير الإنجليزي إلى 9px */
+            }
+        }
+    </style>
+
+    <script>
+        // ========== BCare Vehicles Form - Modular JavaScript ==========
+        (function() {
+            'use strict';
+
+            // Configuration Object
+            const CONFIG = {
+                selectors: {
+                    form: '#vehicles-form',
+                    formTypeBtns: '.form-type-btn',
+                    vehicleRegistrationRadios: 'input[name="vehicle_registration"]',
+                    serialNumberGroup: '#serial_number_group',
+                    customsCardGroup: '#customs_card_group',
+                    captchaCanvas: '#captcha-canvas',
+                    captchaRefresh: '#captcha-refresh',
+                    captchaInput: '#captcha_input',
+                    captchaError: '#captcha-error',
+                    submitBtn: '#submit-btn',
+                    scrollTopBtn: '#scroll-top-btn',
+                    loadingOverlay: '#loading-overlay',
+                    identityInput: '#identity_number',
+                    sellerIdentityInput: '#seller_identity_number',
+                    phoneInput: '#phone',
+                    serialNumberInput: '#serial_number',
+                    customsCardInput: '#customs_card',
+                    dateOfBirthInput: '#date_of_birth',
+                    agreementCheckbox: '#agreement',
+                    captchaInput: '#captcha_input',
+                    captchaError: '#captcha-error'
+                },
+                classes: {
+                    active: 'active',
+                    dNone: 'd-none',
+                    show: 'show',
+                    error: 'error',
+                    valid: 'valid',
+                    disabled: 'disabled'
+                },
+                captcha: {
+                    length: 4,
+                    // numeric captcha per requirements
+                    characters: '0123456789',
+                    canvasWidth: 120,
+                    canvasHeight: 40,
+                    sessionKey: 'bcareVehiclesCaptcha'
+                },
+                validation: {
+                    identity: {
+                        minLength: 10,
+                        maxLength: 10,
+                        pattern: /^[12]\d{9}$/
+                    },
+                    // phone optional (keep regex if provided)
+                    phone: {
+                        minLength: 9,
+                        maxLength: 9,
+                        pattern: /^5[0-9]{8}$/
+                    },
+                    // serial_number = رقم الاستمارة (6-10 أرقام فقط)
+                    serialNumber: {
+                        minLength: 6,
+                        maxLength: 10,
+                        pattern: /^[0-9]{6,10}$/
+                    },
+                    // customs_card = رقم الهيكل VIN (17 حرف، بدون I,O,Q)
+                    customsCard: {
+                        minLength: 17,
+                        maxLength: 17,
+                        pattern: /^[A-HJ-NPR-Z0-9]{17}$/
+                    }
+                },
+                scrollThreshold: 300
+            };
+
+            // Wait for jQuery with minimal scheduling overhead
+            function waitForjQuery(callback, attempts = 40) {
+                if (typeof window.jQuery !== 'undefined') {
+                    return callback(window.jQuery);
+                }
+                if (attempts <= 0) return; // give up quietly
+                // use requestAnimationFrame to avoid long setTimeout handlers
+                window.requestAnimationFrame(() => waitForjQuery(callback, attempts - 1));
+            }
+
+            function initWelcomeScripts($) {
+                console.log('✅ jQuery محمّل! نسخة:', $.fn.jquery);
+
+            // ========== Tab Manager Module ==========
+            const TabManager = {
+                init() {
+                    this.setupFormTypeTabs();
+                    console.log('✅ Tab Manager initialized');
+                },
+
+                setupFormTypeTabs() {
+                    $(CONFIG.selectors.formTypeBtns).on('click', function() {
+                        const formType = $(this).data('form-type');
+                        const isTransfer = formType === 'transfer';
+                        const isCustomsSelected = $('input[name="vehicle_registration"]:checked').val() === 'customs';
+
+                        // If customs is selected, don't allow transfer
+                        if (isTransfer && isCustomsSelected) {
+                            console.log('⚠️ Cannot select transfer with customs card');
+
+                            // Show alert to user
+                            const alertMsg = "{{ $isArabic ? 'لا يمكن اختيار نقل ملكية مع البطاقة الجمركية. يرجى اختيار رقم تسلسلي أولاً.' : 'Cannot select ownership transfer with customs card. Please select a serial number first.' }}";
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    icon: 'warning',
+                                    title: "{{ $isArabic ? 'تنبيه' : 'Warning' }}",
+                                    text: alertMsg,
+                                    confirmButtonText: "{{ $isArabic ? 'حسناً' : 'OK' }}",
+                                    confirmButtonColor: '#146394'
+                                });
+                            } else {
+                                alert(alertMsg);
+                            }
+
+                            return; // Block the click
+                        }
+
+                        // Update active state
+                        $(CONFIG.selectors.formTypeBtns).removeClass(CONFIG.classes.active);
+                        $(this).addClass(CONFIG.classes.active);
+
+                        // Update hidden form field
+                        $('#form_type').val(formType);
+
+                        // Update identity label and show/hide seller ID field
+                        if (isTransfer) {
+                            $('#identity_label').html("{{ $isArabic ? 'رقم الهوية / الإقامة <span class=\"text-success-strong\">(المشتري)</span>' : 'ID / Iqama Number' }}");
+                            $('#seller_identity_group').removeClass('d-none');
+                            $('#seller_identity_number').attr('required', true);
+                        } else {
+                            $('#identity_label').text("{{ $isArabic ? 'رقم الهوية / الإقامة' : 'ID / Iqama Number' }}");
+                            $('#seller_identity_group').addClass('d-none');
+                            $('#seller_identity_number').removeAttr('required');
+                        }
+
+                        console.log('✅ Form type changed to:', formType);
+                        FormValidator.updateSubmitState();
+                    });
+                }
+            };
+
+            // ========== Captcha Manager Module ==========
+            const CaptchaManager = {
+                code: '',
+
+                init() {
+                    this.generate();
+                    this.setupRefresh();
+                    console.log('✅ Captcha Manager initialized');
+                },
+
+                generate() {
+                    const canvas = document.querySelector(CONFIG.selectors.captchaCanvas);
+                    if (!canvas) return;
+
+                    const ctx = canvas.getContext('2d');
+                    const { width, height } = canvas;
+
+                    // Clear canvas
+                    ctx.clearRect(0, 0, width, height);
+
+                    // Background with noise
+                    ctx.fillStyle = '#f8f9fa';
+                    ctx.fillRect(0, 0, width, height);
+
+                    // Add noise lines
+                    for (let i = 0; i < 3; i++) {
+                        ctx.strokeStyle = `rgba(${Math.random()*100+100}, ${Math.random()*100+100}, ${Math.random()*100+100}, 0.3)`;
+                        ctx.beginPath();
+                        ctx.moveTo(Math.random() * width, Math.random() * height);
+                        ctx.lineTo(Math.random() * width, Math.random() * height);
+                        ctx.stroke();
+                    }
+
+                    // Generate code
+                    this.code = '';
+                    for (let i = 0; i < CONFIG.captcha.length; i++) {
+                        this.code += CONFIG.captcha.characters.charAt(
+                            Math.floor(Math.random() * CONFIG.captcha.characters.length)
+                        );
+                    }
+
+                    // Draw characters
+                    for (let i = 0; i < this.code.length; i++) {
+                        ctx.font = `${20 + Math.random() * 5}px Arial`;
+                        ctx.fillStyle = `rgb(${Math.floor(Math.random() * 100)}, ${Math.floor(Math.random() * 100)}, ${Math.floor(Math.random() * 100)})`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+
+                        const x = 20 + i * 25;
+                        const y = height / 2 + (Math.random() - 0.5) * 5;
+                        const angle = (Math.random() - 0.5) * 0.4;
+
+                        ctx.save();
+                        ctx.translate(x, y);
+                        ctx.rotate(angle);
+                        ctx.fillText(this.code[i], 0, 0);
+                        ctx.restore();
+                    }
+
+                    // Store in session
+                    sessionStorage.setItem(CONFIG.captcha.sessionKey, this.code);
+                    console.log('✅ Captcha generated');
+                },
+
+                setupRefresh() {
+                    $(CONFIG.selectors.captchaRefresh).on('click', () => {
+                        this.generate();
+                        $(CONFIG.selectors.captchaInput).val('').removeClass(CONFIG.classes.error);
+                        $(CONFIG.selectors.captchaError).text('');
+
+                        // Animation
+                        $(CONFIG.selectors.captchaRefresh).addClass('spinning');
+                        setTimeout(() => {
+                            $(CONFIG.selectors.captchaRefresh).removeClass('spinning');
+                        }, 600);
+                    });
+                },
+
+                verify(input) {
+                    const storedCode = sessionStorage.getItem(CONFIG.captcha.sessionKey);
+                    return input.toUpperCase() === storedCode.toUpperCase();
+                }
+            };
+
+            // ========== Form Validator Module ==========
+            const FormValidator = {
+                init() {
+                    this.setupVehicleRegistrationToggle();
+                    this.setupRealTimeValidation();
+                    // Initialize submit state as disabled until valid
+                    $(CONFIG.selectors.submitBtn).prop('disabled', true);
+                    this.updateSubmitState();
+                    console.log('✅ Form Validator initialized');
+                },
+
+                setupVehicleRegistrationToggle() {
+                    $(CONFIG.selectors.vehicleRegistrationRadios).on('change', function() {
+                        const fieldToShow = $(this).data('show-field');
+                        const isCustoms = fieldToShow === 'customs_card';
+
+                        if (fieldToShow === 'serial_number') {
+                            $(CONFIG.selectors.serialNumberGroup).removeClass(CONFIG.classes.dNone);
+                            $(CONFIG.selectors.customsCardGroup).addClass(CONFIG.classes.dNone);
+                            $(CONFIG.selectors.serialNumberInput).attr('required', true).prop('disabled', false);
+                            $(CONFIG.selectors.customsCardInput).removeAttr('required').prop('disabled', true);
+                            
+                            // ✅ مسح قيمة الحقل المخفي
+                            $(CONFIG.selectors.customsCardInput).val('');
+                            
+                        } else if (isCustoms) {
+                            $(CONFIG.selectors.serialNumberGroup).addClass(CONFIG.classes.dNone);
+                            $(CONFIG.selectors.customsCardGroup).removeClass(CONFIG.classes.dNone);
+                            $(CONFIG.selectors.serialNumberInput).removeAttr('required').prop('disabled', true);
+                            $(CONFIG.selectors.customsCardInput).attr('required', true).prop('disabled', false);
+                            
+                            // ✅ مسح قيمة الحقل المخفي
+                            $(CONFIG.selectors.serialNumberInput).val('');
+
+                            // Force "تأمين جديد" when customs is selected
+                            const transferBtn = $('.form-type-btn[data-form-type="transfer"]');
+                            const newBtn = $('.form-type-btn[data-form-type="new"]');
+
+                            // If transfer was active, switch to new
+                            if (transferBtn.hasClass('active')) {
+                                transferBtn.removeClass('active');
+                                newBtn.addClass('active');
+                                $('#form_type').val('new');
+                                $('#identity_label').text("{{ $isArabic ? 'رقم الهوية / الإقامة' : 'ID / Iqama Number' }}");
+                                // Hide seller ID field
+                                $('#seller_identity_group').addClass('d-none');
+                                $('#seller_identity_number').removeAttr('required');
+
+                                // Show notification
+                                if (typeof Swal !== 'undefined') {
+                                    Swal.fire({
+                                        icon: 'info',
+                                        title: "{{ $isArabic ? 'تم التبديل تلقائياً' : 'Auto-Switched' }}",
+                                        text: "{{ $isArabic ? 'تم التبديل إلى \"تأمين جديد\" لأن البطاقة الجمركية لا تدعم نقل الملكية' : 'Switched to \"New Insurance\" because customs card does not support ownership transfer' }}",
+                                        timer: 3000,
+                                        showConfirmButton: false,
+                                        toast: true,
+                                        position: 'top-end'
+                                    });
+                                }
+                            }
+
+                            // Disable transfer button
+                            transferBtn.prop('disabled', true).css('opacity', '0.5').css('cursor', 'not-allowed');
+                        } else {
+                            // Re-enable transfer button when serial is selected
+                            $('.form-type-btn[data-form-type="transfer"]').prop('disabled', false).css('opacity', '1').css('cursor', 'pointer');
+                        }
+
+                        // Re-evaluate submit button state on toggle
+                        FormValidator.updateSubmitState();
+                    });
+                },
+
+                setupRealTimeValidation() {
+                    // Identity validation
+                    $(CONFIG.selectors.identityInput).on('input', function() {
+                        let value = $(this).val().replace(/\D/g, '');
+                        if (value.length > CONFIG.validation.identity.maxLength) {
+                            value = value.slice(0, CONFIG.validation.identity.maxLength);
+                        }
+                        $(this).val(value);
+                        FormValidator.updateSubmitState();
+                    });
+
+                    // Seller identity validation (for transfer ownership only)
+                    $(CONFIG.selectors.sellerIdentityInput).on('input', function() {
+                        let value = $(this).val().replace(/\D/g, '');
+                        if (value.length > CONFIG.validation.identity.maxLength) {
+                            value = value.slice(0, CONFIG.validation.identity.maxLength);
+                        }
+                        $(this).val(value);
+                        FormValidator.updateSubmitState();
+                    });
+
+                    // Phone validation (optional)
+                    $(CONFIG.selectors.phoneInput).on('input', function() {
+                        let value = $(this).val().replace(/\D/g, '');
+                        if (value.length > CONFIG.validation.phone.maxLength) {
+                            value = value.slice(0, CONFIG.validation.phone.maxLength);
+                        }
+                        $(this).val(value);
+                        FormValidator.updateSubmitState();
+                    });
+
+                    // Serial/VIN validation: allow A-HJ-NPR-Z0-9 only, force uppercase, cap at 17
+                    $(CONFIG.selectors.serialNumberInput).on('input', function() {
+                        let value = $(this).val().toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/gi, '');
+                        value = value.slice(0, CONFIG.validation.serialNumber.maxLength);
+                        $(this).val(value);
+                        FormValidator.updateSubmitState();
+                    });
+
+                    // Customs card (VIN) validation: A-HJ-NPR-Z and 0-9 only (no I,O,Q), uppercase, max 17
+                    $(CONFIG.selectors.customsCardInput).on('input', function() {
+                        let value = $(this).val().toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/gi, '');
+                        value = value.slice(0, CONFIG.validation.customsCard.maxLength);
+                        $(this).val(value);
+                        FormValidator.updateSubmitState();
+                    });
+
+                    // Date of birth (optional now) — don’t block enablement
+
+                    // Captcha input
+                    $(CONFIG.selectors.captchaInput).on('input', function() {
+                        // keep digits only (numeric captcha)
+                        let value = $(this).val().replace(/\D/g, '').slice(0, CONFIG.captcha.length);
+                        $(this).val(value);
+                        FormValidator.updateSubmitState();
+                    });
+
+                    // Agreement checkbox
+                    $(CONFIG.selectors.agreementCheckbox).on('change', function() {
+                        FormValidator.updateSubmitState();
+                    });
+                },
+
+                validateForm() {
+                    let isValid = true;
+                    const errors = [];
+
+                    // Get current form type
+                    const formType = $('#form_type').val();
+                    const selectedReg = $(CONFIG.selectors.vehicleRegistrationRadios + ':checked').val();
+
+                    // 1️⃣ FORM TYPE VALIDATION (new insurance vs transfer ownership)
+                    if (formType === 'new') {
+                        // ✅ تأمين جديد: رقم الهوية فقط مطلوب
+                        const identity = $(CONFIG.selectors.identityInput).val().trim();
+                        if (!identity) {
+                            errors.push("{{ $isArabic ? 'رقم الهوية مطلوب' : 'Identity number is required' }}");
+                            isValid = false;
+                        } else if (!CONFIG.validation.identity.pattern.test(identity)) {
+                            errors.push("{{ $isArabic ? 'رقم الهوية غير صحيح (يجب أن يبدأ بـ 1 أو 2 ويتكون من 10 أرقام)' : 'Invalid identity number (must start with 1 or 2 and contain 10 digits)' }}");
+                            isValid = false;
+                        }
+
+                    } else if (formType === 'transfer') {
+                        // ✅ نقل ملكية: رقم هوية البائع + رقم هوية المشتري + يجب اختيار "استمارة"
+                        
+                        // Check seller identity
+                        const sellerIdentity = $(CONFIG.selectors.sellerIdentityInput).val().trim();
+                        if (!sellerIdentity) {
+                            errors.push("{{ $isArabic ? 'رقم هوية البائع مطلوب' : 'Seller identity number is required' }}");
+                            isValid = false;
+                        } else if (!CONFIG.validation.identity.pattern.test(sellerIdentity)) {
+                            errors.push("{{ $isArabic ? 'رقم هوية البائع غير صحيح (يجب أن يبدأ بـ 1 أو 2 ويتكون من 10 أرقام)' : 'Invalid seller identity number' }}");
+                            isValid = false;
+                        }
+
+                        // Check buyer identity
+                        const buyerIdentity = $(CONFIG.selectors.identityInput).val().trim();
+                        if (!buyerIdentity) {
+                            errors.push("{{ $isArabic ? 'رقم هوية المشتري مطلوب' : 'Buyer identity number is required' }}");
+                            isValid = false;
+                        } else if (!CONFIG.validation.identity.pattern.test(buyerIdentity)) {
+                            errors.push("{{ $isArabic ? 'رقم هوية المشتري غير صحيح (يجب أن يبدأ بـ 1 أو 2 ويتكون من 10 أرقام)' : 'Invalid buyer identity number' }}");
+                            isValid = false;
+                        }
+
+                        // Force "استمارة" selection for transfer
+                        if (selectedReg !== 'serial') {
+                            errors.push("{{ $isArabic ? 'نقل الملكية يتطلب اختيار نوع التسجيل: استمارة' : 'Transfer ownership requires registration type: Serial Number' }}");
+                            isValid = false;
+                        }
+                    }
+
+                    // 2️⃣ REGISTRATION TYPE VALIDATION (serial vs customs)
+                    if (selectedReg === 'serial') {
+                        // ✅ استمارة: الرقم التسلسلي مطلوب فقط
+                        const serial = $(CONFIG.selectors.serialNumberInput).val().trim();
+                        if (!serial) {
+                            errors.push("{{ $isArabic ? 'الرقم التسلسلي مطلوب' : 'Serial number is required' }}");
+                            isValid = false;
+                        } else if (!CONFIG.validation.serialNumber.pattern.test(serial) || serial.length < CONFIG.validation.serialNumber.minLength) {
+                            errors.push("{{ $isArabic ? 'رقم التسلسل غير صحيح (يجب أن يكون من 5 إلى 17 حرف/رقم)' : 'Serial number is incorrect (must be 5 to 17 characters)' }}");
+                            isValid = false;
+                        }
+
+                    } else if (selectedReg === 'customs') {
+                        // ✅ رقم الهيكل VIN: 17 خانة (حروف وأرقام)
+                        const customs = $(CONFIG.selectors.customsCardInput).val().trim();
+                        if (!customs) {
+                            errors.push("{{ $isArabic ? 'رقم الهيكل (VIN) مطلوب' : 'VIN number is required' }}");
+                            isValid = false;
+                        } else if (!CONFIG.validation.customsCard.pattern.test(customs) || customs.length !== CONFIG.validation.customsCard.minLength) {
+                            errors.push("{{ $isArabic ? 'رقم الهيكل (VIN) غير صحيح (يجب أن يكون 17 خانة: أحرف وأرقام)' : 'VIN number is incorrect (must be 17 characters: letters and numbers)' }}");
+                            isValid = false;
+                        }
+
+                    } else {
+                        errors.push("{{ $isArabic ? 'يرجى اختيار نوع تسجيل المركبة' : 'Please select vehicle registration type' }}");
+                        isValid = false;
+                    }
+
+                    // 3️⃣ CAPTCHA VALIDATION (always required)
+                    const captchaInput = ($(CONFIG.selectors.captchaInput).val() || '').trim();
+                    if (!captchaInput) {
+                        errors.push("{{ $isArabic ? 'رمز التحقق مطلوب' : 'Verification code is required' }}");
+                        $(CONFIG.selectors.captchaError).text("{{ $isArabic ? 'رمز التحقق مطلوب' : 'Verification code is required' }}");
+                        isValid = false;
+                    } else if (!CaptchaManager.verify(captchaInput)) {
+                        errors.push("{{ $isArabic ? 'رمز التحقق غير صحيح' : 'Verification code is incorrect' }}");
+                        $(CONFIG.selectors.captchaError).text("{{ $isArabic ? 'رمز التحقق غير صحيح' : 'Verification code is incorrect' }}");
+                        isValid = false;
+                    }
+
+                    // 4️⃣ AGREEMENT VALIDATION (always required)
+                    if (!$(CONFIG.selectors.agreementCheckbox).is(':checked')) {
+                        errors.push("{{ $isArabic ? 'يجب الموافقة على الشروط' : 'You must agree to the terms' }}");
+                        isValid = false;
+                    }
+
+                    return { isValid, errors };
+                },
+
+                // Lightweight validity check used to enable/disable submit button in real-time
+                isFormValidQuick() {
+                    const formType = $('#form_type').val();
+                    const selectedReg = $(CONFIG.selectors.vehicleRegistrationRadios + ':checked').val();
+                    
+                    // Check captcha (must have value)
+                    const captchaFilled = $(CONFIG.selectors.captchaInput).val().trim().length > 0;
+                    
+                    // Check agreement (must be checked)
+                    const agreementChecked = $(CONFIG.selectors.agreementCheckbox).is(':checked');
+                    
+                    if (!captchaFilled || !agreementChecked) {
+                        return false;
+                    }
+
+                    // Validate based on form type
+                    if (formType === 'new') {
+                        // New insurance: identity required
+                        const identity = $(CONFIG.selectors.identityInput).val().trim();
+                        if (!CONFIG.validation.identity.pattern.test(identity)) {
+                            return false;
+                        }
+
+                    } else if (formType === 'transfer') {
+                        // Transfer: seller + buyer identities required + must be serial type
+                        const sellerIdentity = $(CONFIG.selectors.sellerIdentityInput).val().trim();
+                        const buyerIdentity = $(CONFIG.selectors.identityInput).val().trim();
+                        
+                        if (!CONFIG.validation.identity.pattern.test(sellerIdentity) || 
+                            !CONFIG.validation.identity.pattern.test(buyerIdentity) ||
+                            selectedReg !== 'serial') {
+                            return false;
+                        }
+                    }
+
+                    // Check registration-specific field (only the visible one)
+                    if (selectedReg === 'serial') {
+                        const serial = $(CONFIG.selectors.serialNumberInput).val().trim();
+                        if (!CONFIG.validation.serialNumber.pattern.test(serial) || 
+                            serial.length < CONFIG.validation.serialNumber.minLength) {
+                            return false;
+                        }
+
+                    } else if (selectedReg === 'customs') {
+                        const customs = $(CONFIG.selectors.customsCardInput).val().trim();
+                        if (!CONFIG.validation.customsCard.pattern.test(customs) || 
+                            customs.length !== CONFIG.validation.customsCard.minLength) {
+                            return false;
+                        }
+
+                    } else {
+                        return false;
+                    }
+
+                    return true;
+                },
+
+                updateSubmitState() {
+                    const enable = this.isFormValidQuick();
+                    $(CONFIG.selectors.submitBtn).prop('disabled', !enable);
+                }
+            };
+
+            // ========== Form Submission Module ==========
+            const FormSubmission = {
+                init() {
+                    this.setupSubmit();
+                    console.log('✅ Form Submission initialized');
+                },
+
+                setupSubmit() {
+                    $(CONFIG.selectors.form).on('submit', (e) => {
+                        e.preventDefault();
+                        
+                        console.log('🔍 Form submitted - Starting validation...');
+
+                        const validation = FormValidator.validateForm();
+                        
+                        console.log('📊 Validation result:', validation);
+
+                        if (!validation.isValid) {
+                            console.log('❌ Validation failed:', validation.errors);
+                            Swal.fire({
+                                title: "{{ $isArabic ? '⚠ خطأ في البيانات' : '⚠ Data Error' }}",
+                                html: validation.errors.map(err => `<p>${err}</p>`).join(''),
+                                icon: 'error',
+                                showConfirmButton: false,
+                                timer: 2500,
+                                timerProgressBar: true
+                            });
+                            CaptchaManager.generate();
+                            $(CONFIG.selectors.captchaInput).val('');
+                            return;
+                        }
+
+                        // Show loading
+                        console.log('✅ Form validated - Showing loading overlay');
+                        $(CONFIG.selectors.loadingOverlay).addClass(CONFIG.classes.show);
+                        $(CONFIG.selectors.submitBtn).prop('disabled', true);
+
+                        // طباعة بيانات النموذج قبل الإرسال للتحقق
+                        console.log('📤 Form data being submitted:', {
+                            form_type: $('#form_type').val(),
+                            vehicle_registration: $(CONFIG.selectors.vehicleRegistrationRadios + ':checked').val(),
+                            identity_number: $('#identity_number').val(),
+                            seller_identity_number: $('#seller_identity_number').val(),
+                            serial_number: $('#serial_number').val(),
+                            customs_card: $('#customs_card').val(),
+                            phone: $('#phone').val(),
+                            captcha_verification: $(CONFIG.selectors.captchaInput).val(),
+                            agreement: $(CONFIG.selectors.agreementCheckbox).is(':checked')
+                        });
+
+                        // Submit form
+                        console.log('✅ Submitting form to server:', $(CONFIG.selectors.form).attr('action'));
+                        $(CONFIG.selectors.form)[0].submit();
+                    });
+                }
+            };
+
+            // ========== Scroll Manager Module ==========
+            const ScrollManager = {
+                init() {
+                    this.setupScrollTop();
+                    console.log('✅ Scroll Manager initialized');
+                },
+
+                setupScrollTop() {
+                    $(window).on('scroll', () => {
+                        if ($(window).scrollTop() > CONFIG.scrollThreshold) {
+                            $(CONFIG.selectors.scrollTopBtn).addClass(CONFIG.classes.show);
+                        } else {
+                            $(CONFIG.selectors.scrollTopBtn).removeClass(CONFIG.classes.show);
+                        }
+                    });
+
+                    $(CONFIG.selectors.scrollTopBtn).on('click', () => {
+                        $('html, body').animate({ scrollTop: 0 }, 600);
+                    });
+                }
+            };
+
+            // ========== Input Sanitizer Module ==========
+            const InputSanitizer = {
+                init() {
+                    this.setupSanitizers();
+                    console.log('✅ Input Sanitizer initialized');
+                },
+
+                setupSanitizers() {
+                    // Remove spaces from numeric inputs
+                    $('input[type="text"][inputmode="numeric"], input[type="tel"]').on('input', function() {
+                        $(this).val($(this).val().replace(/\s/g, ''));
+                    });
+                }
+            };
+
+            // ========== Initialize All Modules ==========
+            function initializeModules() {
+                TabManager.init();
+                CaptchaManager.init();
+                FormValidator.init();
+                FormSubmission.init();
+                ScrollManager.init();
+                InputSanitizer.init();
+
+                // Hide loading overlay after page load
+                setTimeout(() => {
+                    $(CONFIG.selectors.loadingOverlay).removeClass(CONFIG.classes.show);
+                }, 500);
+
+                console.log('✅ All BCare modules initialized successfully!');
+            }
+
+            // Initialize all modules
+            initializeModules();
+        }
+
+        // Start initialization
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => waitForjQuery(initWelcomeScripts));
+        } else {
+            waitForjQuery(initWelcomeScripts);
+        }
+
+        // Expose API
+        window.bcareVehiclesForm = {
+            regenerateCaptcha: () => {
+                waitForjQuery(($) => {
+                    if (window.bcareVehiclesForm._captchaManager) {
+                        window.bcareVehiclesForm._captchaManager.generate();
+                    }
+                });
+            }
+        };
+
+        })(); // End IIFE
+    </script>
+
+</div>
+@endsection

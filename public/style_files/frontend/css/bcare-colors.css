@@ -1,0 +1,188 @@
+/*
+ * BCare Colors Palette
+ * Saudi Arabia Insurance Platform
+ * Colors optimized for Arabic RTL design
+ */
+
+:root {
+  /* Primary BCare Brand Colors */
+  --bcare-primary: #1A3C6E;        /* Deep Blue - Primary brand color */
+  --bcare-primary-dark: #0F2040;   /* Darker Blue for hover states */
+  --bcare-primary-light: #2A5494;  /* Light Blue for backgrounds */
+  
+  /* Secondary Colors */
+  --bcare-gold: #FFDA63;           /* BCare Gold - Accent color */
+  --bcare-gold-dark: #E5C156;      /* Darker Gold */
+  --bcare-gold-light: #FFF4D6;     /* Light Gold for backgrounds */
+  
+  /* Success & Trust Colors */
+  --bcare-success: #28a745;        /* Green for success messages */
+  --bcare-success-light: #d4edda;  /* Light green background */
+  --bcare-trust: #00A19C;          /* Trust & Security indicator */
+  
+  /* Warning & Alert Colors */
+  --bcare-warning: #ffc107;        /* Warning yellow */
+  --bcare-warning-light: #fff3cd;  /* Light warning background */
+  --bcare-danger: #dc3545;         /* Error/Danger red */
+  --bcare-danger-light: #f8d7da;   /* Light danger background */
+  
+  /* Information Colors */
+  --bcare-info: #17a2b8;           /* Information blue */
+  --bcare-info-light: #d1ecf1;     /* Light info background */
+  
+  /* Neutral Colors */
+  --bcare-white: #FFFFFF;
+  --bcare-light-gray: #F5F7FA;     /* Background gray */
+  --bcare-gray: #6C757D;           /* Text gray */
+  --bcare-dark-gray: #343A40;      /* Dark text */
+  --bcare-black: #000000;
+  
+  /* Text Colors */
+  --bcare-text-primary: #0F2040;   /* Main text color */
+  --bcare-text-secondary: #6C757D; /* Secondary text */
+  --bcare-text-muted: #999999;     /* Muted text */
+  
+  /* Border Colors */
+  --bcare-border: #E0E0E0;
+  --bcare-border-light: #F0F0F0;
+  
+  /* Shadow Colors */
+  --bcare-shadow: rgba(26, 60, 110, 0.1);
+  --bcare-shadow-dark: rgba(15, 32, 64, 0.2);
+}
+
+/* Background Classes */
+.bg-bcare-primary { background-color: var(--bcare-primary) !important; }
+.bg-bcare-primary-light { background-color: var(--bcare-primary-light) !important; }
+.bg-bcare-gold { background-color: var(--bcare-gold) !important; }
+.bg-bcare-light { background-color: var(--bcare-light-gray) !important; }
+.bg-bcare-white { background-color: var(--bcare-white) !important; }
+
+/* Text Color Classes */
+.text-bcare-primary { color: var(--bcare-primary) !important; }
+.text-bcare-gold { color: var(--bcare-gold) !important; }
+.text-bcare-success { color: var(--bcare-success) !important; }
+.text-bcare-warning { color: var(--bcare-warning) !important; }
+.text-bcare-danger { color: var(--bcare-danger) !important; }
+.text-bcare-muted { color: var(--bcare-text-muted) !important; }
+
+/* Border Classes */
+.border-bcare-primary { border-color: var(--bcare-primary) !important; }
+.border-bcare-gold { border-color: var(--bcare-gold) !important; }
+.border-bcare { border-color: var(--bcare-border) !important; }
+
+/* Button Color Overrides */
+.btn-bcare-primary {
+  background-color: var(--bcare-primary);
+  border-color: var(--bcare-primary);
+  color: var(--bcare-white);
+}
+
+.btn-bcare-primary:hover {
+  background-color: var(--bcare-primary-dark);
+  border-color: var(--bcare-primary-dark);
+}
+
+.btn-bcare-gold {
+  background-color: var(--bcare-gold);
+  border-color: var(--bcare-gold);
+  color: var(--bcare-primary);
+  font-weight: 600;
+}
+
+.btn-bcare-gold:hover {
+  background-color: var(--bcare-gold-dark);
+  border-color: var(--bcare-gold-dark);
+}
+
+/* Card Styling */
+.card-bcare {
+  border-radius: 12px;
+  border: 1px solid var(--bcare-border);
+  box-shadow: 0 2px 8px var(--bcare-shadow);
+}
+
+.card-bcare-header {
+  background: linear-gradient(135deg, var(--bcare-primary) 0%, var(--bcare-primary-light) 100%);
+  color: var(--bcare-white);
+  border-radius: 12px 12px 0 0;
+  padding: 1.5rem;
+}
+
+/* Alert Styling */
+.alert-bcare-info {
+  background-color: var(--bcare-info-light);
+  border-color: var(--bcare-info);
+  color: var(--bcare-primary);
+}
+
+.alert-bcare-success {
+  background-color: var(--bcare-success-light);
+  border-color: var(--bcare-success);
+  color: var(--bcare-primary);
+}
+
+.alert-bcare-warning {
+  background-color: var(--bcare-warning-light);
+  border-color: var(--bcare-warning);
+  color: var(--bcare-primary);
+}
+
+.alert-bcare-danger {
+  background-color: var(--bcare-danger-light);
+  border-color: var(--bcare-danger);
+  color: var(--bcare-primary);
+}
+
+/* Link Colors */
+a.bcare-link {
+  color: var(--bcare-primary);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+a.bcare-link:hover {
+  color: var(--bcare-primary-dark);
+  text-decoration: underline;
+}
+
+/* Input Focus States */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--bcare-primary);
+  box-shadow: 0 0 0 0.2rem rgba(26, 60, 110, 0.25);
+}
+
+/* Badge Colors */
+.badge-bcare-primary {
+  background-color: var(--bcare-primary);
+  color: var(--bcare-white);
+}
+
+.badge-bcare-gold {
+  background-color: var(--bcare-gold);
+  color: var(--bcare-primary);
+}
+
+.badge-bcare-success {
+  background-color: var(--bcare-success);
+  color: var(--bcare-white);
+}
+
+/* Gradient Backgrounds */
+.bg-gradient-bcare {
+  background: linear-gradient(135deg, var(--bcare-primary) 0%, var(--bcare-primary-light) 100%);
+}
+
+.bg-gradient-bcare-gold {
+  background: linear-gradient(135deg, var(--bcare-gold) 0%, var(--bcare-gold-dark) 100%);
+}
+
+/* Overlay Colors */
+.overlay-bcare {
+  background-color: rgba(15, 32, 64, 0.8);
+}
+
+.overlay-bcare-light {
+  background-color: rgba(26, 60, 110, 0.5);
+}

@@ -1,0 +1,470 @@
+/**
+ * 🍎 iOS Optimizations for BCare Insurance
+ * ========================================
+ * Complete iOS/Safari enhancements for better mobile experience
+ */
+
+/* ========================================
+   1. Safe Areas & Notch Support
+   ======================================== */
+:root {
+    /* Dynamic viewport height (100dvh fallback) */
+    --vh: 100vh;
+    
+    /* Safe area insets for iOS notch/home indicator */
+    --safe-top: env(safe-area-inset-top, 0);
+    --safe-right: env(safe-area-inset-right, 0);
+    --safe-bottom: env(safe-area-inset-bottom, 0);
+    --safe-left: env(safe-area-inset-left, 0);
+}
+
+@supports (height: 100dvh) {
+    :root {
+        --vh: 100dvh;
+    }
+}
+
+/* Safe padding utility class */
+.safe-pad {
+    padding-top: var(--safe-top);
+    padding-right: var(--safe-right);
+    padding-bottom: var(--safe-bottom);
+    padding-left: var(--safe-left);
+}
+
+.safe-pad-top { padding-top: var(--safe-top); }
+.safe-pad-right { padding-right: var(--safe-right); }
+.safe-pad-bottom { padding-bottom: var(--safe-bottom); }
+.safe-pad-left { padding-left: var(--safe-left); }
+
+/* Screen height utility */
+.screen-dvh {
+    min-height: var(--vh);
+}
+
+/* ========================================
+   2. iOS Input & Form Optimizations
+   ======================================== */
+
+/* Prevent auto-zoom on input focus (iOS zooms if font-size < 16px) */
+input,
+select,
+textarea,
+button {
+    font-size: 16px !important;
+}
+
+/* Better form field styling */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+/* Remove iOS inner shadow on inputs */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="password"],
+textarea {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+/* Ensure focused fields are visible above keyboard */
+.form-section *:focus {
+    scroll-margin-bottom: 25vh;
+}
+
+/* iOS date/time picker fix */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+    -webkit-appearance: none;
+    min-height: 44px; /* iOS touch target minimum */
+}
+
+/* ========================================
+   3. Touch & Scroll Enhancements
+   ======================================== */
+
+/* Smooth scrolling */
+html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+}
+
+/* Enable smooth scrolling on iOS */
+.scroll-x,
+.scroll-y,
+.overflow-auto {
+    overscroll-behavior: contain;
+}
+
+/* Horizontal scroll container */
+.scroll-x {
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* ========================================
+   4. iOS Button & Touch Interactions
+   ======================================== */
+
+/* Remove iOS tap highlight */
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Better button touch feedback */
+button,
+a,
+.clickable {
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+}
+
+/* Active state (replaces hover on mobile) */
+button:active,
+a:active,
+.clickable:active {
+    transform: translateY(1px);
+    opacity: 0.9;
+}
+
+/* Focus visible for accessibility */
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid rgba(30, 64, 175, 0.5);
+    outline-offset: 2px;
+}
+
+/* Minimum touch target size (iOS guideline: 44x44px) */
+.touch-target {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ========================================
+   5. iOS Dark Mode Support
+   ======================================== */
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+    }
+    
+    body {
+        background-color: #0b0f1a;
+        color: #f2f4f8;
+    }
+    
+    /* Dark mode card backgrounds */
+    .card,
+    .bg-white {
+        background-color: #1a1f2e !important;
+        color: #f2f4f8 !important;
+    }
+    
+    /* Dark mode borders */
+    .border,
+    .border-gray-200,
+    .border-gray-300 {
+        border-color: #2a3142 !important;
+    }
+}
+
+/* ========================================
+   6. iOS Video & Media
+   ======================================== */
+
+/* Video plays inline on iOS */
+video {
+    object-fit: cover;
+}
+
+/* Lazy load images */
+img[loading="lazy"] {
+    content-visibility: auto;
+}
+
+/* ========================================
+   7. iOS Sticky Elements
+   ======================================== */
+
+/* Fixed/Sticky elements with safe areas */
+.sticky-top {
+    position: sticky;
+    top: var(--safe-top);
+    z-index: 1000;
+}
+
+.sticky-bottom {
+    position: sticky;
+    bottom: var(--safe-bottom);
+    z-index: 1000;
+}
+
+.fixed-top {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding-top: var(--safe-top);
+    z-index: 1000;
+}
+
+.fixed-bottom {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding-bottom: var(--safe-bottom);
+    z-index: 1000;
+}
+
+/* ========================================
+   8. iOS Bottom CTA (Call-to-Action)
+   ======================================== */
+
+.ios-cta-wrapper {
+    pointer-events: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 1rem;
+    padding-bottom: calc(1rem + var(--safe-bottom));
+    z-index: 999;
+}
+
+.ios-cta {
+    pointer-events: auto;
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    backdrop-filter: saturate(180%) blur(12px);
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    padding: 1rem;
+}
+
+@media (prefers-color-scheme: dark) {
+    .ios-cta {
+        background: rgba(20, 20, 20, 0.85);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+}
+
+/* ========================================
+   9. iOS Table Optimizations
+   ======================================== */
+
+/* Scrollable tables on mobile */
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100% !important;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Prevent text selection in tables (better UX on iOS) */
+.table th,
+.table td {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* Allow selection in specific cells if needed */
+.table .selectable {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* ========================================
+   10. iOS Typography
+   ======================================== */
+
+/* Prevent text size adjustment on orientation change */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* Better Arabic font rendering */
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", "Noto Naskh Arabic", "Cairo", sans-serif;
+    font-display: swap;
+}
+
+/* ========================================
+   11. iOS Performance Optimizations
+   ======================================== */
+
+/* Hardware acceleration for animations */
+.accelerated {
+    transform: translateZ(0);
+    will-change: transform;
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ========================================
+   12. iOS-Specific Link Styles
+   ======================================== */
+
+/* Phone numbers */
+a[href^="tel:"] {
+    color: #1e40af;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+a[href^="tel:"]:active {
+    color: #1e3a8a;
+}
+
+/* WhatsApp links */
+a[href*="wa.me"],
+a[href*="whatsapp"] {
+    color: #25d366;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+/* Email links */
+a[href^="mailto:"] {
+    color: #1e40af;
+    text-decoration: none;
+}
+
+/* ========================================
+   13. iOS Modal/Drawer Optimizations
+   ======================================== */
+
+/* Prevent body scroll when modal is open */
+body.modal-open {
+    overflow: hidden;
+    position: fixed;
+    width: 100%;
+}
+
+/* Modal backdrop */
+.modal-backdrop {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+/* ========================================
+   14. iOS Notification/Alert Styles
+   ======================================== */
+
+.ios-alert {
+    border-radius: 12px;
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    backdrop-filter: saturate(180%) blur(12px);
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+    .ios-alert {
+        background: rgba(30, 30, 30, 0.9);
+    }
+}
+
+/* ========================================
+   15. iOS Home Indicator Safe Area
+   ======================================== */
+
+/* Ensure bottom content doesn't hide behind home indicator */
+.content-wrapper {
+    padding-bottom: var(--safe-bottom);
+}
+
+/* Bottom navigation with safe area */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding-bottom: var(--safe-bottom);
+    background: rgba(255, 255, 255, 0.95);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+    .bottom-nav {
+        background: rgba(20, 20, 20, 0.95);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+}
+
+/* ========================================
+   16. iOS PWA Install Banner
+   ======================================== */
+
+.ios-install-banner {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 1rem;
+    padding-bottom: calc(1rem + var(--safe-bottom));
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+    z-index: 9999;
+}
+
+.ios-install-content {
+    background: white;
+    border-radius: 16px;
+    padding: 1rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* ========================================
+   17. iOS Utility Classes
+   ======================================== */
+
+/* Hide on iOS */
+.hide-ios {
+    display: none !important;
+}
+
+/* Show only on iOS */
+.show-ios {
+    display: block !important;
+}
+
+/* Non-iOS fallback */
+@supports not (-webkit-touch-callout: none) {
+    .hide-ios {
+        display: block !important;
+    }
+    .show-ios {
+        display: none !important;
+    }
+}

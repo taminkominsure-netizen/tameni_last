@@ -2,18 +2,6 @@
 
 /*
 |--------------------------------------------------------------------------
-| Suppress PHP 8.4 Deprecation Warnings
-|--------------------------------------------------------------------------
-|
-| Laravel 10 is not fully compatible with PHP 8.4. This suppresses deprecation
-| warnings to avoid console spam during development. Remove when upgrading.
-|
-*/
-
-error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
-
-/*
-|--------------------------------------------------------------------------
 | Create The Application
 |--------------------------------------------------------------------------
 |

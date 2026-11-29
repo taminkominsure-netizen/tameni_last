@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نموذج طلب الوصول للبيانات | بي كير للتأمين</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap');
+        
+        * {
+            font-family: 'Tajawal', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #f5f5f5;
+            padding: 20px;
+            line-height: 1.8;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #146394;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            width: 150px;
+            margin-bottom: 15px;
+        }
+        
+        h1 {
+            color: #146394;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            background: #146394;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #146394;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .checkbox-group {
+            margin: 10px 0;
+        }
+        
+        .checkbox-item {
+            margin-bottom: 8px;
+        }
+        
+        input[type="checkbox"] {
+            margin-left: 10px;
+            width: 18px;
+            height: 18px;
+        }
+        
+        .note {
+            background: #fff3cd;
+            border-right: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .signature-area {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed #ddd;
+        }
+        
+        .signature-line {
+            border-bottom: 2px solid #333;
+            width: 250px;
+            margin: 20px 0 5px 0;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .print-btn {
+            background: #146394;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        .print-btn:hover {
+            background: #0f4570;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+            
+            .print-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>نموذج طلب الوصول للبيانات الشخصية</h1>
+            <p class="subtitle">وفقاً لسياسة الخصوصية وقوانين حماية البيانات</p>
+        </div>
+
+        <div class="section">
+            <div class="section-title">1. معلومات مقدم الطلب</div>
+            
+            <div class="form-group">
+                <label>الاسم الكامل *</label>
+                <input type="text" placeholder="أدخل الاسم الكامل" required>
+            </div>
+            
+            <div class="form-group">
+                <label>رقم الهوية / الإقامة *</label>
+                <input type="text" placeholder="1XXXXXXXXX" required>
+            </div>
+            
+            <div class="form-group">
+                <label>رقم الجوال *</label>
+                <input type="tel" placeholder="05XXXXXXXX" required>
+            </div>
+            
+            <div class="form-group">
+                <label>البريد الإلكتروني *</label>
+                <input type="email" placeholder="example@email.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label>العنوان الوطني</label>
+                <input type="text" placeholder="رقم المبنى - اسم الشارع - الحي - المدينة - الرمز البريدي">
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">2. تفاصيل الطلب</div>
+            
+            <div class="form-group">
+                <label>نوع البيانات المطلوب الوصول إليها *</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="personal-data">
+                        <label for="personal-data" style="display: inline;">البيانات الشخصية (الاسم، الهوية، العنوان)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="insurance-data">
+                        <label for="insurance-data" style="display: inline;">بيانات وثائق التأمين</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="payment-data">
+                        <label for="payment-data" style="display: inline;">بيانات المدفوعات والمعاملات المالية</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="vehicle-data">
+                        <label for="vehicle-data" style="display: inline;">بيانات المركبات</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="communication-data">
+                        <label for="communication-data" style="display: inline;">سجل الاتصالات والمراسلات</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="all-data">
+                        <label for="all-data" style="display: inline;"><strong>جميع البيانات</strong></label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>الفترة الزمنية المطلوبة</label>
+                <div style="display: flex; gap: 15px;">
+                    <div style="flex: 1;">
+                        <label>من تاريخ</label>
+                        <input type="date">
+                    </div>
+                    <div style="flex: 1;">
+                        <label>إلى تاريخ</label>
+                        <input type="date">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>تفاصيل إضافية أو طلبات خاصة</label>
+                <textarea placeholder="اكتب أي تفاصيل إضافية تود إضافتها..."></textarea>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">3. طريقة استلام البيانات المفضلة</div>
+            
+            <div class="form-group">
+                <select>
+                    <option value="">اختر طريقة الاستلام</option>
+                    <option value="email">البريد الإلكتروني (PDF)</option>
+                    <option value="portal">البوابة الإلكترونية</option>
+                    <option value="mail">البريد المسجل</option>
+                    <option value="office">الاستلام من المكتب</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="note">
+            <strong>⚠️ ملاحظات مهمة:</strong><br>
+            • سيتم معالجة طلبك خلال 30 يوم عمل كحد أقصى.<br>
+            • قد نطلب مستندات إضافية للتحقق من هويتك.<br>
+            • البيانات ستُقدم بصيغة آمنة ومحمية.<br>
+            • هذه الخدمة مجانية للطلب الأول في السنة.
+        </div>
+
+        <div class="signature-area">
+            <div class="form-group">
+                <label>التاريخ</label>
+                <input type="date" style="width: 200px;">
+            </div>
+            
+            <div class="form-group">
+                <label>التوقيع</label>
+                <div class="signature-line"></div>
+                <p style="font-size: 12px; color: #666; margin-top: 5px;">توقيع مقدم الطلب</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>بي كير للتأمين</strong></p>
+            <p>الرياض - حي الملقا - طريق الملك فهد | هاتف: +966 11 123 4567</p>
+            <p>البريد الإلكتروني: privacy@bcare.sa | الموقع: www.bcare.sa</p>
+            <p style="margin-top: 10px;">© 2025 بي كير للتأمين - جميع الحقوق محفوظة</p>
+        </div>
+
+        <center>
+            <button class="print-btn" onclick="window.print()">🖨️ طباعة النموذج</button>
+        </center>
+    </div>
+</body>
+</html>

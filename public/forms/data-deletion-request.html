@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نموذج طلب حذف البيانات | بي كير للتأمين</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap');
+        
+        * {
+            font-family: 'Tajawal', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #f5f5f5;
+            padding: 20px;
+            line-height: 1.8;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #dc3545;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #dc3545;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            background: #dc3545;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #dc3545;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .checkbox-group {
+            margin: 10px 0;
+        }
+        
+        .checkbox-item {
+            margin-bottom: 8px;
+        }
+        
+        input[type="checkbox"],
+        input[type="radio"] {
+            margin-left: 10px;
+            width: 18px;
+            height: 18px;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+        
+        .warning-box h3 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .warning-box ul {
+            margin-right: 20px;
+            color: #856404;
+        }
+        
+        .warning-box ul li {
+            margin-bottom: 8px;
+        }
+        
+        .danger-box {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+        
+        .danger-box h3 {
+            color: #721c24;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .confirmation-box {
+            background: #e7f3ff;
+            border: 2px solid #146394;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+        
+        .signature-area {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed #ddd;
+        }
+        
+        .signature-line {
+            border-bottom: 2px solid #333;
+            width: 250px;
+            margin: 20px 0 5px 0;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .print-btn {
+            background: #dc3545;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        .print-btn:hover {
+            background: #c82333;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+            
+            .print-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚠️ نموذج طلب حذف البيانات الشخصية</h1>
+            <p class="subtitle">طلب الحذف الدائم - لا يمكن التراجع</p>
+        </div>
+
+        <div class="warning-box">
+            <h3>⚠️ تنبيه هام قبل التقديم</h3>
+            <p>قبل تقديم طلب الحذف، يرجى العلم بالتالي:</p>
+            <ul>
+                <li>حذف البيانات <strong>دائم ولا يمكن التراجع عنه</strong></li>
+                <li>ستفقد الوصول إلى جميع وثائق التأمين السابقة</li>
+                <li>لن تتمكن من استرجاع المطالبات أو تاريخ العلاقة معنا</li>
+                <li>قد لا نتمكن من حذف بعض البيانات المطلوبة قانونياً (للامتثال التنظيمي)</li>
+                <li>ستحتاج لإنشاء حساب جديد للحصول على خدماتنا مستقبلاً</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <div class="section-title">1. معلومات مقدم الطلب</div>
+            
+            <div class="form-group">
+                <label>الاسم الكامل *</label>
+                <input type="text" placeholder="أدخل الاسم الكامل" required>
+            </div>
+            
+            <div class="form-group">
+                <label>رقم الهوية / الإقامة *</label>
+                <input type="text" placeholder="1XXXXXXXXX" required>
+            </div>
+            
+            <div class="form-group">
+                <label>رقم الجوال المسجل *</label>
+                <input type="tel" placeholder="05XXXXXXXX" required>
+            </div>
+            
+            <div class="form-group">
+                <label>البريد الإلكتروني المسجل *</label>
+                <input type="email" placeholder="example@email.com" required>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">2. نطاق الحذف</div>
+            
+            <div class="form-group">
+                <label>ما الذي تريد حذفه؟ *</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="radio" name="scope" id="all-data" value="all">
+                        <label for="all-data" style="display: inline;"><strong>جميع البيانات (حذف الحساب كاملاً)</strong></label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="radio" name="scope" id="specific-data" value="specific">
+                        <label for="specific-data" style="display: inline;">بيانات محددة فقط</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group" id="specific-types" style="margin-right: 30px; display: none;">
+                <label>حدد البيانات المراد حذفها:</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="contact-data">
+                        <label for="contact-data" style="display: inline;">معلومات الاتصال</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="vehicle-history">
+                        <label for="vehicle-history" style="display: inline;">سجل المركبات</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="communication-history">
+                        <label for="communication-history" style="display: inline;">سجل المراسلات</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>سبب طلب الحذف *</label>
+                <select required>
+                    <option value="">اختر السبب</option>
+                    <option value="no-need">لم أعد بحاجة للخدمة</option>
+                    <option value="privacy">قلق بشأن الخصوصية</option>
+                    <option value="bad-experience">تجربة سيئة مع الخدمة</option>
+                    <option value="competitor">الانتقال لمنافس</option>
+                    <option value="other">سبب آخر</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>تفاصيل إضافية (اختياري)</label>
+                <textarea placeholder="يمكنك إضافة أي تفاصيل إضافية..."></textarea>
+            </div>
+        </div>
+
+        <div class="danger-box">
+            <h3>🔴 استثناءات الحذف - البيانات التي سيتم الاحتفاظ بها</h3>
+            <p>وفقاً للقوانين السعودية، يجب علينا الاحتفاظ بالبيانات التالية:</p>
+            <ul style="margin-right: 20px; color: #721c24;">
+                <li>سجلات المعاملات المالية (7 سنوات - متطلبات هيئة الزكاة والضريبة)</li>
+                <li>سجلات المطالبات التأمينية (10 سنوات - متطلبات هيئة التأمين)</li>
+                <li>مستندات الامتثال التنظيمي</li>
+                <li>سجلات قضايا التحقيق أو النزاعات القانونية</li>
+            </ul>
+        </div>
+
+        <div class="confirmation-box">
+            <h3>✅ الإقرار والموافقة</h3>
+            <div class="checkbox-item">
+                <input type="checkbox" id="confirm1" required>
+                <label for="confirm1" style="display: inline;">أقر بأنني قرأت وفهمت جميع التحذيرات أعلاه</label>
+            </div>
+            <div class="checkbox-item">
+                <input type="checkbox" id="confirm2" required>
+                <label for="confirm2" style="display: inline;">أوافق على حذف بياناتي بشكل دائم ولا رجعة فيه</label>
+            </div>
+            <div class="checkbox-item">
+                <input type="checkbox" id="confirm3" required>
+                <label for="confirm3" style="display: inline;">أفهم أن بعض البيانات قد يتم الاحتفاظ بها لأسباب قانونية</label>
+            </div>
+            <div class="checkbox-item">
+                <input type="checkbox" id="confirm4" required>
+                <label for="confirm4" style="display: inline;">أؤكد أن هذا الطلب مقدم مني شخصياً وليس تحت إكراه</label>
+            </div>
+        </div>
+
+        <div class="signature-area">
+            <div class="form-group">
+                <label>التاريخ</label>
+                <input type="date" style="width: 200px;" required>
+            </div>
+            
+            <div class="form-group">
+                <label>التوقيع</label>
+                <div class="signature-line"></div>
+                <p style="font-size: 12px; color: #666; margin-top: 5px;">توقيع مقدم الطلب (ملزم قانونياً)</p>
+            </div>
+        </div>
+
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin-top: 20px;">
+            <p style="font-size: 13px; color: #495057;">
+                <strong>ملاحظة:</strong> بعد تقديم هذا الطلب، سيتم التواصل معك للتحقق من هويتك قبل إتمام عملية الحذف. 
+                مدة المعالجة: 30 يوم عمل كحد أقصى.
+            </p>
+        </div>
+
+        <div class="footer">
+            <p><strong>بي كير للتأمين</strong></p>
+            <p>الرياض - حي الملقا - طريق الملك فهد | هاتف: +966 11 123 4567</p>
+            <p>البريد الإلكتروني: privacy@bcare.sa | الموقع: www.bcare.sa</p>
+            <p style="margin-top: 10px;">© 2025 بي كير للتأمين - جميع الحقوق محفوظة</p>
+        </div>
+
+        <center>
+            <button class="print-btn" onclick="window.print()">🖨️ طباعة النموذج</button>
+        </center>
+    </div>
+
+    <script>
+        // Show/hide specific data types based on scope selection
+        document.querySelectorAll('input[name="scope"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                document.getElementById('specific-types').style.display = 
+                    this.value === 'specific' ? 'block' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>

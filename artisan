@@ -1,7 +1,5 @@
 #!/usr/bin/env php
 <?php
-// إخفاء تحذيرات PHP 8.4 Deprecation
-error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
 
 define('LARAVEL_START', microtime(true));
 

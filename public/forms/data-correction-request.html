@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نموذج طلب تصحيح البيانات | بي كير للتأمين</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap');
+        
+        * {
+            font-family: 'Tajawal', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #f5f5f5;
+            padding: 20px;
+            line-height: 1.8;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #28a745;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #28a745;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            background: #28a745;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #28a745;
+        }
+        
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .correction-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .correction-table th,
+        .correction-table td {
+            border: 2px solid #ddd;
+            padding: 12px;
+            text-align: right;
+        }
+        
+        .correction-table th {
+            background: #28a745;
+            color: white;
+            font-weight: 700;
+        }
+        
+        .correction-table td input,
+        .correction-table td textarea {
+            width: 100%;
+            border: 1px solid #ccc;
+            padding: 8px;
+            border-radius: 3px;
+        }
+        
+        .note {
+            background: #d4edda;
+            border-right: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #155724;
+        }
+        
+        .signature-area {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed #ddd;
+        }
+        
+        .signature-line {
+            border-bottom: 2px solid #333;
+            width: 250px;
+            margin: 20px 0 5px 0;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .print-btn {
+            background: #28a745;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        .print-btn:hover {
+            background: #218838;
+        }
+        
+        .add-row-btn {
+            background: #007bff;
+            color: white;
+            padding: 8px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        
+        .add-row-btn:hover {
+            background: #0056b3;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+            
+            .print-btn,
+            .add-row-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>نموذج طلب تصحيح البيانات الشخصية</h1>
+            <p class="subtitle">تحديث أو تعديل المعلومات غير الدقيقة</p>
+        </div>
+
+        <div class="section">
+            <div class="section-title">1. معلومات مقدم الطلب</div>
+            
+            <div class="form-group">
+                <label>الاسم الكامل *</label>
+                <input type="text" placeholder="أدخل الاسم الكامل" required>
+            </div>
+            
+            <div class="form-group">
+                <label>رقم الهوية / الإقامة *</label>
+                <input type="text" placeholder="1XXXXXXXXX" required>
+            </div>
+            
+            <div class="form-group">
+                <label>رقم الجوال *</label>
+                <input type="tel" placeholder="05XXXXXXXX" required>
+            </div>
+            
+            <div class="form-group">
+                <label>البريد الإلكتروني *</label>
+                <input type="email" placeholder="example@email.com" required>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">2. البيانات المطلوب تصحيحها</div>
+            
+            <p class="text-gray-700 mb-3">يرجى تحديد البيانات غير الصحيحة والبيانات الصحيحة المطلوب تحديثها:</p>
+            
+            <table class="correction-table" id="correctionTable">
+                <thead>
+                    <tr>
+                        <th width="25%">نوع البيانات</th>
+                        <th width="35%">البيانات الحالية (الخاطئة)</th>
+                        <th width="35%">البيانات الصحيحة</th>
+                        <th width="5%">-</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <input type="text" placeholder="مثال: رقم الجوال">
+                        </td>
+                        <td>
+                            <textarea placeholder="البيانات الموجودة حالياً"></textarea>
+                        </td>
+                        <td>
+                            <textarea placeholder="البيانات الصحيحة"></textarea>
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <input type="text" placeholder="مثال: العنوان">
+                        </td>
+                        <td>
+                            <textarea placeholder="البيانات الموجودة حالياً"></textarea>
+                        </td>
+                        <td>
+                            <textarea placeholder="البيانات الصحيحة"></textarea>
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <input type="text" placeholder="مثال: البريد الإلكتروني">
+                        </td>
+                        <td>
+                            <textarea placeholder="البيانات الموجودة حالياً"></textarea>
+                        </td>
+                        <td>
+                            <textarea placeholder="البيانات الصحيحة"></textarea>
+                        </td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <button class="add-row-btn" onclick="addRow()">➕ إضافة سطر جديد</button>
+        </div>
+
+        <div class="section">
+            <div class="section-title">3. المستندات الداعمة</div>
+            
+            <div class="form-group">
+                <label>المستندات المرفقة لإثبات صحة التعديل</label>
+                <textarea placeholder="اذكر المستندات المرفقة (مثال: صورة الهوية الوطنية، خطاب رسمي، فاتورة كهرباء...)"></textarea>
+            </div>
+            
+            <div class="note">
+                <strong>📎 المستندات المطلوبة:</strong><br>
+                • نسخة من الهوية الوطنية أو الإقامة<br>
+                • أي مستندات رسمية تثبت صحة البيانات الجديدة<br>
+                • يمكنك إرفاق المستندات عبر البريد الإلكتروني أو تسليمها يدوياً
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">4. تفاصيل إضافية</div>
+            
+            <div class="form-group">
+                <label>سبب التصحيح (اختياري)</label>
+                <textarea placeholder="مثال: خطأ في الإدخال، تغيير رقم الجوال، انتقال لعنوان جديد..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>ملاحظات أخرى</label>
+                <textarea placeholder="أي ملاحظات أو طلبات إضافية..."></textarea>
+            </div>
+        </div>
+
+        <div class="note">
+            <strong>⏱️ مدة المعالجة:</strong><br>
+            سيتم مراجعة طلبك والتحقق من المستندات خلال 7-14 يوم عمل. سنتواصل معك عبر البريد الإلكتروني أو الجوال لتأكيد التحديث.
+        </div>
+
+        <div class="signature-area">
+            <div class="form-group">
+                <label>التاريخ</label>
+                <input type="date" style="width: 200px;">
+            </div>
+            
+            <div class="form-group">
+                <label>التوقيع</label>
+                <div class="signature-line"></div>
+                <p style="font-size: 12px; color: #666; margin-top: 5px;">توقيع مقدم الطلب</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>بي كير للتأمين</strong></p>
+            <p>الرياض - حي الملقا - طريق الملك فهد | هاتف: +966 11 123 4567</p>
+            <p>البريد الإلكتروني: privacy@bcare.sa | الموقع: www.bcare.sa</p>
+            <p style="margin-top: 10px;">© 2025 بي كير للتأمين - جميع الحقوق محفوظة</p>
+        </div>
+
+        <center>
+            <button class="print-btn" onclick="window.print()">🖨️ طباعة النموذج</button>
+        </center>
+    </div>
+
+    <script>
+        function addRow() {
+            const table = document.getElementById('correctionTable').getElementsByTagName('tbody')[0];
+            const newRow = table.insertRow();
+            
+            newRow.innerHTML = `
+                <td>
+                    <input type="text" placeholder="نوع البيانات">
+                </td>
+                <td>
+                    <textarea placeholder="البيانات الحالية"></textarea>
+                </td>
+                <td>
+                    <textarea placeholder="البيانات الصحيحة"></textarea>
+                </td>
+                <td>
+                    <button onclick="deleteRow(this)" style="background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">×</button>
+                </td>
+            `;
+        }
+        
+        function deleteRow(btn) {
+            const row = btn.parentNode.parentNode;
+            row.parentNode.removeChild(row);
+        }
+    </script>
+</body>
+</html>
