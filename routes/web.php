@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Customer\Http\Controllers\RegistrationController;
+use App\Domains\Admin\Http\Controllers\AdminUtilityController;
 use App\Domains\Motor\Http\Controllers\QuoteController;
 use App\Domains\Payment\Http\Controllers\PaymentFlowController;
 use App\Http\Controllers\Dashboard\ClientAdminController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\Dashboard\ClientController;
 use App\Http\Controllers\Dashboard\ClientEventController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\FeatureController;
+use App\Http\Controllers\Dashboard\MaintenanceController;
 use App\Http\Controllers\Dashboard\ServiceController;
 use App\Http\Controllers\Dashboard\SettingController;
 use App\Http\Controllers\ProfileController;
@@ -296,6 +298,13 @@ Route::middleware(['auth', 'can:access-dashboard', 'admin.security'])->group(fun
             Route::get('/{setting}', 'edit')->name('edit');
             Route::put('/{setting}', 'update')->name('update');
         });
+
+    Route::post('/visitsDelete', [AdminUtilityController::class, 'cleanupVisits'])
+        ->middleware('can:manage-clients')
+        ->name('visitsDelete');
+    Route::post('/notification_delete', [MaintenanceController::class, 'deleteAllNotifications'])
+        ->middleware('can:manage-clients')
+        ->name('notification_delete');
 });
 
 // ==================== Frontend Routes ====================
