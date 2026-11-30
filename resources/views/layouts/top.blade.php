@@ -12,9 +12,9 @@
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#1e40af" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0b0f1a" media="(prefers-color-scheme: dark)">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('style_files/frontend/img/logo.png') }}">
-    <link rel="apple-touch-icon" sizes="152x152" href="{{ asset('style_files/frontend/img/logo.png') }}">
-    <link rel="apple-touch-icon" sizes="120x120" href="{{ asset('style_files/frontend/img/logo.png') }}">    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('style_files/frontend/img/Logo.png') }}">
+    <link rel="apple-touch-icon" sizes="152x152" href="{{ asset('style_files/frontend/img/Logo.png') }}">
+    <link rel="apple-touch-icon" sizes="120x120" href="{{ asset('style_files/frontend/img/Logo.png') }}">    <link rel="manifest" href="{{ asset('manifest.json') }}">
     <link rel="alternate" hreflang="ar" href="{{ url('/ar' . request()->getPathInfo()) }}">
     <link rel="alternate" hreflang="en" href="{{ url('/en' . request()->getPathInfo()) }}">
     <link rel="alternate" hreflang="x-default" href="{{ url('/ar' . request()->getPathInfo()) }}">
@@ -48,13 +48,17 @@
     
     {{-- 🎨 Tajawal Font - For Tevnoreest Components --}}
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+    @if (request()->routeIs('welcome', 'welcome.en'))
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    @endif
     
     {{-- 🎨 Tevnoreest Style - Extracted Components --}}
     <link rel="stylesheet" href="{{ asset('css/tevnoreest-style.css') }}">
 
     <title>{{ __('messages.page_title', [], app()->getLocale()) }}</title>
-    <link rel="shortcut icon" href="{{ asset('style_files/frontend/img/logo.png') }}" type="image/x-icon">
-    <link rel="icon" href="{{ asset('style_files/frontend/img/logo.png') }}" type="image/png">
+    <link rel="shortcut icon" href="{{ asset('style_files/frontend/img/Logo.png') }}" type="image/x-icon">
+    <link rel="icon" href="{{ asset('style_files/frontend/img/Logo.png') }}" type="image/png">
 
     @stack('head-critical')
     @if (app()->environment('local') && file_exists(public_path('hot')))
