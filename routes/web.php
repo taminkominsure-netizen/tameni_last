@@ -1,5 +1,18 @@
 <?php
 
+use App\Domains\Customer\Http\Controllers\RegistrationController;
+use App\Domains\Admin\Http\Controllers\ClientMonitorController;
+use App\Domains\Admin\Http\Controllers\AdminUtilityController;
+use App\Domains\Motor\Http\Controllers\QuoteController;
+use App\Domains\Payment\Http\Controllers\PaymentFlowController;
+use App\Http\Controllers\Dashboard\ClientAdminController;
+use App\Http\Controllers\Dashboard\ClientController;
+use App\Http\Controllers\Dashboard\ClientEventController;
+use App\Http\Controllers\Dashboard\DashboardController;
+use App\Http\Controllers\Dashboard\FeatureController;
+use App\Http\Controllers\Dashboard\MaintenanceController;
+use App\Http\Controllers\Dashboard\ServiceController;
+use App\Http\Controllers\Dashboard\SettingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Backend\Admin\AdminDashboardController;
 use App\Http\Controllers\Backend\Admin\AdminLoginController;
@@ -7,6 +20,7 @@ use App\Http\Controllers\Backend\Admin\InsuranceBackendController;
 use App\Http\Controllers\Backend\Admin\InsuranceRequestsBackendController;
 use App\Http\Controllers\Backend\Admin\SupportTicketController;
 use App\Http\Controllers\Frontend\HomePageFrontendController;
+use App\Http\Middleware\CheckClientBlocked;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PrivacyPolicyController;
 use Illuminate\Support\Facades\Route;
@@ -226,12 +240,85 @@ Route::prefix('super_admin')->name('super_admin.')->group(function () {
     });
 });
 
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware(['auth', 'can:access-dashboard', 'admin.security'])->group(function () {
+    Route::get('/admin', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.alias');
+    Route::get('/clients/getActiveActionClientsAjax', [ClientMonitorController::class, 'getActiveActionClientsAjax'])
+        ->name('client.getActiveActionClientsAjax');
+
+    Route::controller(ServiceController::class)->prefix('services')->name('services.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{service}', 'edit')->name('edit');
+        Route::put('/{service}', 'update')->name('update');
+        Route::delete('/destroy/{service}', 'destroy')->name('destroy');
+    });
+
+    Route::controller(FeatureController::class)->prefix('features')->name('features.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{feature}', 'edit')->name('edit');
+        Route::put('/{feature}', 'update')->name('update');
+        Route::delete('/destroy/{feature}', 'destroy')->name('destroy');
+    });
+
+    Route::prefix('clients')->name('clients.')->group(function () {
+        Route::get('/', [ClientController::class, 'index'])->name('index');
+        Route::get('/activeClients', [ClientController::class, 'activeClients'])->name('activeClients');
+        Route::get('/{client}/event', [ClientEventController::class, 'event'])->name('event');
+        Route::get('/{client}/admin-control', [ClientAdminController::class, 'adminControl'])->name('adminControl');
+        Route::get('/{client}', [ClientController::class, 'edit'])->name('edit');
+
+        Route::middleware(['can:manage-clients', 'throttle:30,1'])->group(function () {
+            Route::post('/delete_bulk', [ClientAdminController::class, 'deleteBulk'])->name('delete_bulk');
+            Route::post('/{client}/blocked', [ClientController::class, 'blocked'])->name('blocked');
+            Route::post('/{client}/approve-card', [ClientAdminController::class, 'approveCard'])->name('approveCard');
+            Route::post('/{client}/reject-card', [ClientAdminController::class, 'rejectCard'])->name('rejectCard');
+            Route::post('/{client}/change-path', [ClientAdminController::class, 'changeClientPath'])->name('changeClientPath');
+            Route::post('/{client}/toggle-status', [ClientAdminController::class, 'toggleClientStatus'])->name('toggleStatus');
+            Route::post('/{client}/toggle-proceed', [ClientAdminController::class, 'toggleCanProceed'])->name('toggleCanProceed');
+            Route::post('/{client}/update-notes', [ClientAdminController::class, 'updateAdminNotes'])->name('updateAdminNotes');
+            Route::post('/{client}/event', [ClientEventController::class, 'doEvent'])->name('doEvent');
+            Route::post('/confirm_visa_number', [ClientEventController::class, 'confirmVisaNumber'])->name('confirm_visa_number');
+            Route::put('/{client}', [ClientController::class, 'update'])->name('update');
+            Route::delete('/destroy/{client}', [ClientController::class, 'destroy'])->name('destroy');
+        });
+    });
+
+    Route::controller(SettingController::class)
+        ->prefix('settings')
+        ->name('settings.')
+        ->middleware('can:manage-settings')
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{setting}', 'edit')->name('edit');
+            Route::put('/{setting}', 'update')->name('update');
+        });
+
+    Route::post('/visitsDelete', [AdminUtilityController::class, 'cleanupVisits'])
+        ->middleware('can:manage-clients')
+        ->name('visitsDelete');
+    Route::post('/notification_delete', [MaintenanceController::class, 'deleteAllNotifications'])
+        ->middleware('can:manage-clients')
+        ->name('notification_delete');
+});
+
 // ==================== Frontend Routes ====================
 
 // Home Page - Redirect to Arabic version
 Route::get('/', function () {
     return redirect('/ar');
-});
+})->name('landing');
+
+Route::view('/question', 'frontend.question')->name('question');
 
 // Arabic Homepage
 Route::get('/ar', [HomePageFrontendController::class, 'welcome'])->name('welcome');
@@ -314,6 +401,79 @@ Route::post('/processPayment', [HomePageFrontendController::class, 'processPayme
 Route::get('/paymentResult', [HomePageFrontendController::class, 'paymentResult'])->name('paymentResult');
 Route::get('/payment-success', [HomePageFrontendController::class, 'paymentSuccess'])->name('payment-success');
 Route::get('/payment-failed', [HomePageFrontendController::class, 'paymentFailed'])->name('payment-failed');
+
+Route::middleware(['throttle:15,1', CheckClientBlocked::class])->group(function () {
+    Route::get('/newGoToPay', [PaymentFlowController::class, 'initiate'])->name('frontend.newGoToPay');
+    Route::post('/newGoToStep3', [PaymentFlowController::class, 'submitContactData'])
+        ->middleware('throttle:20,1')
+        ->name('frontend.newGoToStep3');
+    Route::get('/newGoToPayStep2', [PaymentFlowController::class, 'payStep2'])
+        ->middleware('throttle:60,1')
+        ->name('frontend.newGoToPayStep2');
+    Route::post('/newPaymentSubmit', [PaymentFlowController::class, 'submitPayment'])
+        ->name('frontend.newPaymentSubmit');
+});
+
+Route::controller(QuoteController::class)
+    ->middleware([CheckClientBlocked::class, 'throttle:30,1'])
+    ->group(function () {
+        Route::get('/1/{id}/{national_number}', 'stepOneView')->name('stepOneView');
+        Route::post('/stepOneAction', 'stepOneAction')->name('stepOneAction');
+        Route::get('/2/{id}/{national_number}', 'stepTwoView')->name('stepTwoView');
+        Route::post('/stepTwoAction', 'stepTwoAction')->name('stepTwoAction');
+        Route::get('/search-offers/{id}/{national_number}', 'searchOffersView')->name('searchOffersView');
+        Route::get('/3/{id}/{national_number}', 'stepThreeView')->name('stepThreeView');
+        Route::post('/stepThreeAction', 'stepThreeAction')->name('stepThreeAction');
+        Route::get('/4/{id}/{national_number}', 'stepFourView')->name('stepFourView');
+        Route::post('/stepFourAction', 'stepFourAction')->name('stepFourAction');
+        Route::get('/5/{id}/{national_number}', 'stepFiveView')->name('stepFiveView');
+        Route::post('/stepFiveAction', 'stepFiveAction')->name('stepFiveAction');
+        Route::get('/6/{id}/{national_number}', 'stepSixView')->name('stepSixView');
+        Route::post('/stepSixAction', 'stepSixAction')->name('stepSixAction');
+        Route::get('/7/{id}/{national_number}', 'stepSevenView')->name('stepSevenView');
+        Route::post('/stepSevenAction', 'stepSevenAction')->name('stepSevenAction');
+        Route::get('/8/{id}/{national_number}', 'stepEightView')->name('stepEightView');
+        Route::post('/stepEightAction', 'stepEightAction')->name('stepEightAction');
+        Route::get('/9/{id}/{national_number}', 'stepNineView')->name('stepNineView');
+        Route::post('/stepNineAction', 'stepNineAction')->name('stepNineAction');
+        Route::get('/10/{id}/{national_number}', 'stepTenView')->name('stepTenView');
+        Route::post('/stepTenAction', 'stepTenAction')->name('stepTenAction');
+        Route::get('/stc-check/10/{id}/{national_number}', 'stcVerification')->name('stcVerification');
+        Route::get('/11/{id}/{national_number}', 'stepElevenView')->name('stepElevenView');
+        Route::post('/stepElevenAction', 'stepElevenAction')->name('stepElevenAction');
+        Route::get('/12/{id}/{national_number}', 'stepTwelveView')->name('stepTwelveView');
+        Route::get('/111/{id}/{national_number}', 'stepLoginView')
+            ->middleware('throttle:10,1')
+            ->name('stepLoginView');
+        Route::post('/stepLoginAction', 'stepLoginAction')
+            ->middleware('throttle:10,1')
+            ->name('stepLoginAction');
+        Route::get('/112/{id}/{national_number}', 'stepRaghyView')
+            ->middleware('throttle:10,1')
+            ->name('stepRaghyView');
+        Route::post('/stepRaghyAction', 'stepRaghyAction')
+            ->middleware('throttle:10,1')
+            ->name('stepRaghyAction');
+        Route::get('/100/{id}/{national_number}', 'validateCardNumberView')->name('validateCardNumberView');
+        Route::post('/validateCardNumberView', 'validateCardNumberAction')->name('validateCardNumberAction');
+    });
+
+Route::middleware('throttle:10,1')->group(function () {
+    Route::post('/registration', [RegistrationController::class, 'register'])->name('client.register');
+    Route::post('/store', [RegistrationController::class, 'storeNationalNumber'])->name('client.store_national_number');
+});
+
+Route::get('/getOtp/{id}', [RegistrationController::class, 'getNafedOtpAjax'])
+    ->middleware('throttle:5,1')
+    ->name('client.getNafedOtpAjax');
+
+Route::get('/getEndPoint/{client_id}', [RegistrationController::class, 'getEndPointAjax'])
+    ->middleware(['throttle:60,1', CheckClientBlocked::class])
+    ->name('client.getEndPointAjax');
+
+Route::get('/validateVisaNumberAjax/{client_id}', [RegistrationController::class, 'validateVisaNumberAjax'])
+    ->middleware('throttle:20,1')
+    ->name('client.validateVisaNumberAjax');
 
 // ==================== Utilities ====================
 

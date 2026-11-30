@@ -6,6 +6,9 @@ use Tests\TestCase;
 use App\Models\User;
 use App\Models\Client;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Form Validation Testing Suite
@@ -18,6 +21,25 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
  */
 class FormValidationTest extends TestCase
 {
+    use RefreshDatabase;
+
+    private function dashboardUser(array $permissions): User
+    {
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        foreach ($permissions as $permission) {
+            Permission::findOrCreate($permission, 'web');
+        }
+
+        $user = User::factory()->create([
+            'role' => 'super_admin',
+            'is_active' => true,
+        ]);
+        $user->givePermissionTo($permissions);
+
+        return $user;
+    }
+
     /**
      * Test registration requires national number
      */
@@ -71,7 +93,7 @@ class FormValidationTest extends TestCase
      */
     public function test_login_requires_email_and_password()
     {
-        $response = $this->post(route('login'), []);
+        $response = $this->post(route('super_admin.login'), []);
 
         $response->assertSessionHasErrors(['email', 'password']);
     }
@@ -81,7 +103,7 @@ class FormValidationTest extends TestCase
      */
     public function test_login_validates_email_format()
     {
-        $response = $this->post(route('login'), [
+        $response = $this->post(route('super_admin.login'), [
             'email' => 'not-an-email',
             'password' => 'password123',
         ]);
@@ -94,7 +116,7 @@ class FormValidationTest extends TestCase
      */
     public function test_login_rejects_invalid_credentials()
     {
-        $response = $this->post(route('login'), [
+        $response = $this->post(route('super_admin.login'), [
             'email' => 'nonexistent@example.com',
             'password' => 'wrongpassword',
         ]);
@@ -112,12 +134,12 @@ class FormValidationTest extends TestCase
             'password' => bcrypt('password123'),
         ]);
 
-        $response = $this->post(route('login'), [
+        $response = $this->post(route('super_admin.login'), [
             'email' => 'test@example.com',
             'password' => 'password123',
         ]);
 
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect('/');
         $this->assertAuthenticatedAs($user);
     }
 
@@ -142,7 +164,7 @@ class FormValidationTest extends TestCase
             'description' => 'Test Description',
         ]);
 
-        $response->assertRedirect(route('login'));
+        $response->assertRedirect(route('welcome'));
     }
 
     /**
@@ -150,10 +172,7 @@ class FormValidationTest extends TestCase
      */
     public function test_service_creation_validates_required_fields()
     {
-        $user = User::factory()->create([
-            'role' => 'super_admin',
-            'is_active' => true,
-        ]);
+        $user = $this->dashboardUser(['access-dashboard', 'manage-settings']);
 
         $response = $this->actingAs($user)
             ->post(route('services.store'), []);
@@ -166,10 +185,7 @@ class FormValidationTest extends TestCase
      */
     public function test_feature_creation_validates_required_fields()
     {
-        $user = User::factory()->create([
-            'role' => 'super_admin',
-            'is_active' => true,
-        ]);
+        $user = $this->dashboardUser(['access-dashboard', 'manage-settings']);
 
         $response = $this->actingAs($user)
             ->post(route('features.store'), []);
@@ -186,7 +202,7 @@ class FormValidationTest extends TestCase
             'name' => 'Updated Name',
         ]);
 
-        $response->assertRedirect(route('login'));
+        $response->assertRedirect(route('welcome'));
     }
 
     /**
@@ -254,10 +270,22 @@ class FormValidationTest extends TestCase
                 'email' => $user->email,
             ]);
 
-        $user->refresh();
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('profile.edit'));
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'name' => $xssAttempt,
+        ]);
 
-        // Name should be escaped or sanitized
-        $this->assertStringNotContainsString('<script>', $user->name);
+        $user->refresh();
+        $profileHtml = view('profile.partials.update-profile-information-form', [
+            'user' => $user,
+        ])->render();
+
+        $this->assertStringContainsString('id="name"', $profileHtml);
+        $this->assertStringContainsString(e($xssAttempt), $profileHtml);
+        $this->assertStringNotContainsString($xssAttempt, $profileHtml);
     }
 
     /**
@@ -271,8 +299,8 @@ class FormValidationTest extends TestCase
             'national_number' => $sqlInjectionAttempt,
         ]);
 
-        // Should handle safely (validation error or safe escape)
-        $this->assertDatabaseHas('users', []); // Users table should still exist
+        $response->assertSessionHasErrors('national_number');
+        $this->assertTrue(Schema::hasTable('users'));
     }
 
     /**

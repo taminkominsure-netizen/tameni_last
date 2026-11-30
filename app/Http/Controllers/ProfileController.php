@@ -32,7 +32,10 @@ class ProfileController extends Controller
             $request->user()->email_verified_at = null;
         }
         $request->user()->save();
-        return Redirect::route('super_admin.edit')->with('status', 'profile-updated');
+
+        $profileRoute = $request->routeIs('super_admin.*') ? 'super_admin.edit' : 'profile.edit';
+
+        return Redirect::route($profileRoute)->with('status', 'profile-updated');
     }
 
     /**

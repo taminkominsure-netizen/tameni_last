@@ -313,6 +313,7 @@ class PaymentFlowServiceTest extends TestCase
         $this->assertEquals('محمد', $client->first_name);
         $this->assertEquals('العلي', $client->last_name);
         $this->assertEquals(1, $client->active);
+        $this->assertSame('4847123456789012', $client->getDecryptedVisaNumber());
     }
 
     /** @test */
