@@ -103,4 +103,4 @@
 </head>
 
 <body style="padding-top: var(--fixedTopH, 64px);">
-    @include('vendor.sweetalert.alert')
+    @include('sweetalert::alert')

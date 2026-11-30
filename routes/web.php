@@ -249,6 +249,8 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'can:access-dashboard', 'admin.security'])->group(function () {
     Route::get('/admin', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.alias');
+    Route::get('/clients/getActiveActionClientsAjax', [ClientMonitorController::class, 'getActiveActionClientsAjax'])
+        ->name('client.getActiveActionClientsAjax');
 
     Route::controller(ServiceController::class)->prefix('services')->name('services.')->group(function () {
         Route::get('/', 'index')->name('index');
@@ -271,8 +273,6 @@ Route::middleware(['auth', 'can:access-dashboard', 'admin.security'])->group(fun
     Route::prefix('clients')->name('clients.')->group(function () {
         Route::get('/', [ClientController::class, 'index'])->name('index');
         Route::get('/activeClients', [ClientController::class, 'activeClients'])->name('activeClients');
-        Route::get('/getActiveActionClientsAjax', [ClientMonitorController::class, 'getActiveActionClientsAjax'])
-            ->name('client.getActiveActionClientsAjax');
         Route::get('/{client}/event', [ClientEventController::class, 'event'])->name('event');
         Route::get('/{client}/admin-control', [ClientAdminController::class, 'adminControl'])->name('adminControl');
         Route::get('/{client}', [ClientController::class, 'edit'])->name('edit');
