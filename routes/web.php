@@ -318,6 +318,8 @@ Route::get('/', function () {
     return redirect('/ar');
 })->name('landing');
 
+Route::view('/question', 'frontend.question')->name('question');
+
 // Arabic Homepage
 Route::get('/ar', [HomePageFrontendController::class, 'welcome'])->name('welcome');
 

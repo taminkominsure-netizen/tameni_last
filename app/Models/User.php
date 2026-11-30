@@ -139,11 +139,9 @@ class User extends Authenticatable
      */
     public function setPasswordAttribute($value): void
     {
-        // إذا كانت القيمة موجودة وليست مجزّأة بالفعل
-        if ($value && Hash::needsRehash($value)) {
+        if ($value && is_string($value) && Hash::info($value)['algo'] === null) {
             $this->attributes['password'] = Hash::make($value);
         } else {
-            // في حال كانت القيمة مجزّأة مسبقاً (من Seeder مثلاً)
             $this->attributes['password'] = $value;
         }
     }

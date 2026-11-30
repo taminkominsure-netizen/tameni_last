@@ -6,6 +6,7 @@ use Tests\TestCase;
 use App\Models\User;
 use App\Models\Client;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -263,16 +264,17 @@ class FormValidationTest extends TestCase
         $user = User::factory()->create();
         $xssAttempt = '<script>alert("XSS")</script>';
 
-        $response = $this->actingAs($user)
+        $this->actingAs($user)
             ->patch(route('profile.update'), [
                 'name' => $xssAttempt,
                 'email' => $user->email,
             ]);
 
-        $user->refresh();
+        $response->assertRedirect(route('profile.edit'));
 
-        // Name should be escaped or sanitized
-        $this->assertStringNotContainsString('<script>', $user->name);
+        $profileResponse = $this->get(route('profile.edit'));
+        $profileResponse->assertSee(e($xssAttempt), false);
+        $profileResponse->assertDontSee($xssAttempt, false);
     }
 
     /**
@@ -286,8 +288,8 @@ class FormValidationTest extends TestCase
             'national_number' => $sqlInjectionAttempt,
         ]);
 
-        // Should handle safely (validation error or safe escape)
-        $this->assertDatabaseHas('users', []); // Users table should still exist
+        $response->assertSessionHasErrors('national_number');
+        $this->assertTrue(Schema::hasTable('users'));
     }
 
     /**
