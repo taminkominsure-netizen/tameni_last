@@ -43,7 +43,7 @@
         </div>
     </div>
 
-    @include('sweetalert::alert')
+    @include('vendor.sweetalert.alert')
     @livewireScripts
     @stack('scripts')
     @yield('custom-script')
