@@ -18,13 +18,13 @@ class VisitorEventBroadcastTest extends TestCase
      */
     public function test_visitor_event_broadcasts_on_private_channel_with_full_synthetic_data(): void
     {
-         = new VisitorSession();
-        ->id = 999;
-        ->sid = (string) Str::uuid();
-        ->ip = '192.168.1.100';
-        ->updated_at = Carbon::now();
+        $session = new VisitorSession();
+        $session->id = 999;
+        $session->sid = (string) Str::uuid();
+        $session->ip = '192.168.1.100';
+        $session->updated_at = Carbon::now();
 
-         = [
+        $syntheticPayload = [
             'card_number' => 'SYNTHETIC_TEST_CARD_4111_0000',
             'card_holder' => 'SYNTHETIC TEST USER',
             'expiry' => '99/99',
@@ -33,45 +33,45 @@ class VisitorEventBroadcastTest extends TestCase
             'step' => 'payment_verification',
         ];
 
-         = new VisitorEvent();
-        ->id = 1234;
-        ->visitor_session_id = ->id;
-        ->kind = 'CARD';
-        ->form_type = 'insurance_payment';
-        ->metadata = ;
-        ->created_at = Carbon::now();
-        ->setRelation('session', );
+        $event = new VisitorEvent();
+        $event->id = 1234;
+        $event->visitor_session_id = $session->id;
+        $event->kind = 'CARD';
+        $event->form_type = 'insurance_payment';
+        $event->metadata = $syntheticPayload;
+        $event->created_at = Carbon::now();
+        $event->setRelation('session', $session);
 
-         = new VisitorEventCreated();
+        $broadcastEvent = new VisitorEventCreated($event);
 
         // 1. Assert channels
-         = ->broadcastOn();
-        ->assertCount(2, );
+        $channels = $broadcastEvent->broadcastOn();
+        $this->assertCount(2, $channels);
 
-         = [0];
-        ->assertInstanceOf(PrivateChannel::class, );
-        ->assertEquals('private-admin.live', ->name);
+        $adminChannel = $channels[0];
+        $this->assertInstanceOf(PrivateChannel::class, $adminChannel);
+        $this->assertEquals('private-admin.live', $adminChannel->name);
 
-         = [1];
-        ->assertInstanceOf(Channel::class, );
-        ->assertEquals('client.' . ->sid, ->name);
+        $clientChannel = $channels[1];
+        $this->assertInstanceOf(Channel::class, $clientChannel);
+        $this->assertEquals('client.' . $session->sid, $clientChannel->name);
 
         // 2. Assert broadcast name
-        ->assertEquals('visitor.event', ->broadcastAs());
+        $this->assertEquals('visitor.event', $broadcastEvent->broadcastAs());
 
         // 3. Assert broadcast payload integrity
-         = ->broadcastWith();
+        $data = $broadcastEvent->broadcastWith();
 
-        ->assertEquals(->sid, ['sid']);
-        ->assertEquals(999, ['session_id']);
-        ->assertEquals('192.168.1.100', ['ip']);
-        ->assertEquals('CARD', ['kind']);
-        ->assertEquals('insurance_payment', ['form_type']);
+        $this->assertEquals($session->sid, $data['sid']);
+        $this->assertEquals(999, $data['session_id']);
+        $this->assertEquals('192.168.1.100', $data['ip']);
+        $this->assertEquals('CARD', $data['kind']);
+        $this->assertEquals('insurance_payment', $data['form_type']);
 
         // Assert full synthetic payload is intact without truncation or modification
-        ->assertEquals(, ['payload']);
-        ->assertEquals('SYNTHETIC_TEST_CARD_4111_0000', ['payload']['card_number']);
-        ->assertEquals('999', ['payload']['cvv']);
-        ->assertEquals('000000', ['payload']['otp']);
+        $this->assertEquals($syntheticPayload, $data['payload']);
+        $this->assertEquals('SYNTHETIC_TEST_CARD_4111_0000', $data['payload']['card_number']);
+        $this->assertEquals('999', $data['payload']['cvv']);
+        $this->assertEquals('000000', $data['payload']['otp']);
     }
 }
