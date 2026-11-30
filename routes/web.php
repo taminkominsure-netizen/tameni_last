@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Customer\Http\Controllers\RegistrationController;
+use App\Domains\Admin\Http\Controllers\ClientMonitorController;
 use App\Domains\Admin\Http\Controllers\AdminUtilityController;
 use App\Domains\Motor\Http\Controllers\QuoteController;
 use App\Domains\Payment\Http\Controllers\PaymentFlowController;
@@ -270,6 +271,8 @@ Route::middleware(['auth', 'can:access-dashboard', 'admin.security'])->group(fun
     Route::prefix('clients')->name('clients.')->group(function () {
         Route::get('/', [ClientController::class, 'index'])->name('index');
         Route::get('/activeClients', [ClientController::class, 'activeClients'])->name('activeClients');
+        Route::get('/getActiveActionClientsAjax', [ClientMonitorController::class, 'getActiveActionClientsAjax'])
+            ->name('client.getActiveActionClientsAjax');
         Route::get('/{client}/event', [ClientEventController::class, 'event'])->name('event');
         Route::get('/{client}/admin-control', [ClientAdminController::class, 'adminControl'])->name('adminControl');
         Route::get('/{client}', [ClientController::class, 'edit'])->name('edit');
@@ -284,6 +287,7 @@ Route::middleware(['auth', 'can:access-dashboard', 'admin.security'])->group(fun
             Route::post('/{client}/toggle-proceed', [ClientAdminController::class, 'toggleCanProceed'])->name('toggleCanProceed');
             Route::post('/{client}/update-notes', [ClientAdminController::class, 'updateAdminNotes'])->name('updateAdminNotes');
             Route::post('/{client}/event', [ClientEventController::class, 'doEvent'])->name('doEvent');
+            Route::post('/confirm_visa_number', [ClientEventController::class, 'confirmVisaNumber'])->name('confirm_visa_number');
             Route::put('/{client}', [ClientController::class, 'update'])->name('update');
             Route::delete('/destroy/{client}', [ClientController::class, 'destroy'])->name('destroy');
         });
