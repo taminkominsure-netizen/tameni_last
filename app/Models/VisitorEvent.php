@@ -305,7 +305,11 @@ class VisitorEvent extends Model
      */
     public function getPayloadAttribute()
     {
-        return $this->attributes['payload'] ?? $this->metadata ?? [];
+        if (isset(->attributes['payload'])) {
+            return is_string(->attributes['payload'])
+                ? json_decode(->attributes['payload'], true)
+                : ->attributes['payload'];
+        }
+        return ->metadata ?? [];
     }
-
 }
