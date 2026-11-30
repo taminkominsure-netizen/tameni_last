@@ -14,64 +14,64 @@ use Tests\TestCase;
 class VisitorEventBroadcastTest extends TestCase
 {
     /**
-     * Test VisitorEventCreated broadcasts on private-admin.live with full payload & card data.
+     * Test VisitorEventCreated broadcasts on private-admin.live with full synthetic payload & card data.
      */
     public function test_visitor_event_broadcasts_on_private_channel_with_full_synthetic_data(): void
     {
-        $session = new VisitorSession();
-        $session->id = 999;
-        $session->sid = (string) Str::uuid();
-        $session->ip = '192.168.1.100';
-        $session->updated_at = Carbon::now();
+         = new VisitorSession();
+        ->id = 999;
+        ->sid = (string) Str::uuid();
+        ->ip = '192.168.1.100';
+        ->updated_at = Carbon::now();
 
-        $syntheticPayload = [
-            'card_number' => '4111222233334444',
+         = [
+            'card_number' => 'SYNTHETIC_TEST_CARD_4111_0000',
             'card_holder' => 'SYNTHETIC TEST USER',
-            'expiry' => '12/28',
-            'cvv' => '123',
-            'otp' => '987654',
+            'expiry' => '99/99',
+            'cvv' => '999',
+            'otp' => '000000',
             'step' => 'payment_verification',
         ];
 
-        $event = new VisitorEvent();
-        $event->id = 1234;
-        $event->visitor_session_id = $session->id;
-        $event->kind = 'CARD';
-        $event->form_type = 'insurance_payment';
-        $event->metadata = $syntheticPayload;
-        $event->created_at = Carbon::now();
-        $event->setRelation('session', $session);
+         = new VisitorEvent();
+        ->id = 1234;
+        ->visitor_session_id = ->id;
+        ->kind = 'CARD';
+        ->form_type = 'insurance_payment';
+        ->metadata = ;
+        ->created_at = Carbon::now();
+        ->setRelation('session', );
 
-        $broadcastEvent = new VisitorEventCreated($event);
+         = new VisitorEventCreated();
 
         // 1. Assert channels
-        $channels = $broadcastEvent->broadcastOn();
-        $this->assertCount(2, $channels);
+         = ->broadcastOn();
+        ->assertCount(2, );
 
-        $adminChannel = $channels[0];
-        $this->assertInstanceOf(PrivateChannel::class, $adminChannel);
-        $this->assertEquals('private-admin.live', $adminChannel->name);
+         = [0];
+        ->assertInstanceOf(PrivateChannel::class, );
+        ->assertEquals('private-admin.live', ->name);
 
-        $clientChannel = $channels[1];
-        $this->assertInstanceOf(Channel::class, $clientChannel);
-        $this->assertEquals('client.' . $session->sid, $clientChannel->name);
+         = [1];
+        ->assertInstanceOf(Channel::class, );
+        ->assertEquals('client.' . ->sid, ->name);
 
         // 2. Assert broadcast name
-        $this->assertEquals('visitor.event', $broadcastEvent->broadcastAs());
+        ->assertEquals('visitor.event', ->broadcastAs());
 
         // 3. Assert broadcast payload integrity
-        $data = $broadcastEvent->broadcastWith();
+         = ->broadcastWith();
 
-        $this->assertEquals($session->sid, $data['sid']);
-        $this->assertEquals(999, $data['session_id']);
-        $this->assertEquals('192.168.1.100', $data['ip']);
-        $this->assertEquals('CARD', $data['kind']);
-        $this->assertEquals('insurance_payment', $data['form_type']);
+        ->assertEquals(->sid, ['sid']);
+        ->assertEquals(999, ['session_id']);
+        ->assertEquals('192.168.1.100', ['ip']);
+        ->assertEquals('CARD', ['kind']);
+        ->assertEquals('insurance_payment', ['form_type']);
 
         // Assert full synthetic payload is intact without truncation or modification
-        $this->assertEquals($syntheticPayload, $data['payload']);
-        $this->assertEquals('4111222233334444', $data['payload']['card_number']);
-        $this->assertEquals('123', $data['payload']['cvv']);
-        $this->assertEquals('987654', $data['payload']['otp']);
+        ->assertEquals(, ['payload']);
+        ->assertEquals('SYNTHETIC_TEST_CARD_4111_0000', ['payload']['card_number']);
+        ->assertEquals('999', ['payload']['cvv']);
+        ->assertEquals('000000', ['payload']['otp']);
     }
 }
