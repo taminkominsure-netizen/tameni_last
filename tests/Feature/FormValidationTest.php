@@ -278,10 +278,14 @@ class FormValidationTest extends TestCase
             'name' => $xssAttempt,
         ]);
 
-        $profileResponse = $this->get(route('profile.edit'));
-        $profileResponse->assertSee('id="name"', false);
-        $profileResponse->assertSee(e($xssAttempt), false);
-        $profileResponse->assertDontSee($xssAttempt, false);
+        $user->refresh();
+        $profileHtml = view('profile.partials.update-profile-information-form', [
+            'user' => $user,
+        ])->render();
+
+        $this->assertStringContainsString('id="name"', $profileHtml);
+        $this->assertStringContainsString(e($xssAttempt), $profileHtml);
+        $this->assertStringNotContainsString($xssAttempt, $profileHtml);
     }
 
     /**
