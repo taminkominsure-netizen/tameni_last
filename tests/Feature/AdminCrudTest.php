@@ -60,6 +60,7 @@ class AdminCrudTest extends TestCase
 
     public function test_admin_can_access_dashboard(): void
     {
+        $this->withoutExceptionHandling();
         $response = $this->actingAs($this->admin)->get('/dashboard');
         $response->assertStatus(200);
     }
