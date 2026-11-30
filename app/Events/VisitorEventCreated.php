@@ -15,13 +15,13 @@ class VisitorEventCreated implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public ;
-    public ;
+    public $event;
+    public $session;
 
-    public function __construct(VisitorEvent )
+    public function __construct(VisitorEvent $event)
     {
-        ->event = ;
-        ->session = ->session;
+        $this->event = $event;
+        $this->session = $event->session;
     }
 
     /**
@@ -31,7 +31,7 @@ class VisitorEventCreated implements ShouldBroadcast
     {
         return [
             new PrivateChannel('admin.live'),
-            new Channel('client.' . ->session->sid),
+            new Channel('client.' . $this->session->sid),
         ];
     }
 
@@ -49,28 +49,28 @@ class VisitorEventCreated implements ShouldBroadcast
     public function broadcastWith(): array
     {
         // Get all card events with full data (up to 20)
-         = ->session->events()
+        $cards = $this->session->events()
             ->where('kind', 'CARD')
             ->limit(20)
             ->get()
-            ->map(function () {
+            ->map(function ($e) {
                 // Return full card data
-                return ->payload;
+                return $e->payload;
             })
             ->values()
             ->toArray();
 
         return [
-            'sid' => ->session->sid,
-            'session_id' => ->session->id,
-            'ip' => ->session->ip,
-            'kind' => ->event->kind,
-            'form_type' => ->event->form_type,
-            'payload' => ->event->payload,
-            'cards' => ,
-            'latest_event' => ->event->description ?? ->event->kind,
-            'created_at' => ->event->created_at->toIso8601String(),
-            'updated_at' => ->session->updated_at->toIso8601String(),
+            'sid' => $this->session->sid,
+            'session_id' => $this->session->id,
+            'ip' => $this->session->ip,
+            'kind' => $this->event->kind,
+            'form_type' => $this->event->form_type,
+            'payload' => $this->event->payload,
+            'cards' => $cards,
+            'latest_event' => $this->event->description ?? $this->event->kind,
+            'created_at' => $this->event->created_at->toIso8601String(),
+            'updated_at' => $this->session->updated_at->toIso8601String(),
         ];
     }
 }
