@@ -95,6 +95,13 @@ jobs:
         run: npm ci
 
       - name: 🏗️ Build production assets
+        env:
+          VITE_REVERB_APP_KEY: ${{ secrets.VITE_REVERB_APP_KEY || secrets.REVERB_APP_KEY }}
+          VITE_REVERB_HOST: ${{ secrets.VITE_REVERB_HOST || secrets.REVERB_HOST || secrets.APP_URL }}
+          VITE_REVERB_PORT: ${{ secrets.VITE_REVERB_PORT || secrets.REVERB_PORT || '443' }}
+          VITE_REVERB_SCHEME: ${{ secrets.VITE_REVERB_SCHEME || secrets.REVERB_SCHEME || 'https' }}
+          VITE_PUSHER_APP_KEY: ${{ secrets.VITE_PUSHER_APP_KEY || secrets.PUSHER_APP_KEY }}
+          VITE_PUSHER_APP_CLUSTER: ${{ secrets.VITE_PUSHER_APP_CLUSTER || secrets.PUSHER_APP_CLUSTER || 'ap2' }}
         run: npm run build
 
       - name: 📤 Upload build artifacts
