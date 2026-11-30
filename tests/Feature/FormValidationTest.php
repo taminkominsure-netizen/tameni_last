@@ -264,7 +264,7 @@ class FormValidationTest extends TestCase
         $user = User::factory()->create();
         $xssAttempt = '<script>alert("XSS")</script>';
 
-        $this->actingAs($user)
+        $response = $this->actingAs($user)
             ->patch(route('profile.update'), [
                 'name' => $xssAttempt,
                 'email' => $user->email,
