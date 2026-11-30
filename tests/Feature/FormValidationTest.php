@@ -270,9 +270,16 @@ class FormValidationTest extends TestCase
                 'email' => $user->email,
             ]);
 
-        $response->assertRedirect(route('profile.edit'));
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('profile.edit'));
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'name' => $xssAttempt,
+        ]);
 
         $profileResponse = $this->get(route('profile.edit'));
+        $profileResponse->assertSee('id="name"', false);
         $profileResponse->assertSee(e($xssAttempt), false);
         $profileResponse->assertDontSee($xssAttempt, false);
     }
