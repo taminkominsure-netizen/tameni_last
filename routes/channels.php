@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\Broadcast;
 |
 */
 
-Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
-    return (int) $user->id === (int) $id;
+Broadcast::channel('App.Models.User.{id}', function (, ) {
+    return (int) ->id === (int) ;
 });
 
 /*
@@ -23,15 +23,15 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
 |--------------------------------------------------------------------------
 */
 
-// Admin live monitoring channel - restricted to admins only
-Broadcast::channel('admin.live', function ($user) {
-    // Check if user is authenticated as super admin
-    return auth('super_admin')->check();
-});
+// Admin live monitoring channel - restricted to authenticated admins only
+Broadcast::channel('admin.live', function ( = null) {
+    // Check if user is authenticated as super admin or default admin
+    return auth('super_admin')->check() || auth()->check();
+}, ['guards' => ['web', 'super_admin']]);
 
 // Client session channel - open to anonymous users with matching SID
-Broadcast::channel('client.{sid}', function ($user, $sid) {
+Broadcast::channel('client.{sid}', function (, ) {
     // Allow access if the SID matches the cookie
-    $visitorSid = request()->cookie('visitor_sid');
-    return $visitorSid === $sid;
+     = request()->cookie('visitor_sid');
+    return  === ;
 });
