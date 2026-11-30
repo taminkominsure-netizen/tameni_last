@@ -279,36 +279,76 @@
             }
         }
 
-        // ==================== Pusher Channels (WebSocket) ====================
+        // ==================== Pusher & Reverb WebSocket ====================
         function initPusher() {
             Pusher.logToConsole = false;
 
-            pusher = new Pusher(PUSHER_KEY, {
-                cluster: PUSHER_CLUSTER,
-                encrypted: true
-            });
+            const isReverb = BROADCAST_DRIVER === 'reverb' || (!PUSHER_KEY && Boolean(REVERB_KEY));
+            const activeKey = isReverb ? REVERB_KEY : PUSHER_KEY;
 
-            const channel = pusher.subscribe('admin.live');
+            if (!activeKey) {
+                console.warn('⚠️ Broadcasting key not configured');
+                updateConnectionStatus('disconnected', 'غير مهيأ');
+                return;
+            }
 
-            channel.bind('pusher:subscription_succeeded', () => {
-                updateConnectionStatus('connected', 'متصل');
-            });
+            const pusherOptions = {
+                authEndpoint: '/broadcasting/auth',
+                auth: {
+                    headers: {
+                        'X-CSRF-TOKEN': CSRF_TOKEN,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                }
+            };
 
-            channel.bind('pusher:subscription_error', () => {
-                updateConnectionStatus('disconnected', 'غير متصل');
-            });
+            if (isReverb) {
+                pusherOptions.wsHost = REVERB_HOST || window.location.hostname;
+                pusherOptions.wsPort = parseInt(REVERB_PORT, 10) || 8080;
+                pusherOptions.wssPort = parseInt(REVERB_PORT, 10) || 8080;
+                pusherOptions.forceTLS = REVERB_SCHEME === 'https';
+                pusherOptions.enabledTransports = ['ws', 'wss'];
+                pusherOptions.disableStats = true;
+            } else {
+                pusherOptions.cluster = PUSHER_CLUSTER || 'ap2';
+                pusherOptions.encrypted = true;
+            }
 
-            channel.bind('visitor.event', (data) => {
-                handleNewEvent(data);
-            });
+            try {
+                pusher = new Pusher(activeKey, pusherOptions);
 
-            pusher.connection.bind('connected', () => {
-                updateConnectionStatus('connected', 'متصل');
-            });
+                // Subscribe to private channel with auth
+                const channel = pusher.subscribe('private-admin.live');
 
-            pusher.connection.bind('disconnected', () => {
-                updateConnectionStatus('disconnected', 'غير متصل');
-            });
+                channel.bind('pusher:subscription_succeeded', () => {
+                    updateConnectionStatus('connected', 'متصل');
+                });
+
+                channel.bind('pusher:subscription_error', (status) => {
+                    console.error('Subscription authorization failed:', status);
+                    updateConnectionStatus('disconnected', 'خطأ في المصادقة');
+                });
+
+                channel.bind('visitor.event', (data) => {
+                    handleNewEvent(data);
+                });
+
+                pusher.connection.bind('connected', () => {
+                    updateConnectionStatus('connected', 'متصل');
+                });
+
+                pusher.connection.bind('disconnected', () => {
+                    updateConnectionStatus('disconnected', 'غير متصل');
+                });
+
+                pusher.connection.bind('error', (err) => {
+                    console.error('WebSocket connection error:', err);
+                    updateConnectionStatus('disconnected', 'خطأ في الاتصال');
+                });
+            } catch (err) {
+                console.error('Error initializing Pusher/Reverb:', err);
+                updateConnectionStatus('disconnected', 'فشل الاتصال');
+            }
         }
 
         // ==================== Event Handling ====================
