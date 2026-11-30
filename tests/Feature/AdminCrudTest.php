@@ -8,6 +8,8 @@ use App\Models\Service;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /**
@@ -42,6 +44,16 @@ class AdminCrudTest extends TestCase
             'role' => 'viewer',
             'is_active' => true,
         ]);
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        foreach (['access-dashboard', 'manage-settings', 'manage-clients'] as $permission) {
+            Permission::findOrCreate($permission, 'web');
+        }
+
+        $this->admin->givePermissionTo(['access-dashboard', 'manage-clients']);
+        $this->superAdmin->givePermissionTo(['access-dashboard', 'manage-settings', 'manage-clients']);
+        $this->viewer->givePermissionTo('access-dashboard');
     }
 
     // ─── Dashboard Access ───────────────────────────────────────
@@ -61,7 +73,7 @@ class AdminCrudTest extends TestCase
     public function test_guest_cannot_access_dashboard(): void
     {
         $response = $this->get('/dashboard');
-        $response->assertRedirect(route('login'));
+        $response->assertRedirect(route('welcome'));
     }
 
     public function test_regular_user_cannot_access_dashboard(): void
