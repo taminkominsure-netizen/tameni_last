@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\Broadcast;
 |
 */
 
-Broadcast::channel('App.Models.User.{id}', function (, ) {
-    return (int) ->id === (int) ;
+Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
+    return (int) $user->id === (int) $id;
 });
 
 /*
@@ -24,19 +24,19 @@ Broadcast::channel('App.Models.User.{id}', function (, ) {
 */
 
 // Admin live monitoring channel - restricted to authenticated super admins or users with dashboard access
-Broadcast::channel('admin.live', function ( = null) {
+Broadcast::channel('admin.live', function ($user = null) {
     if (auth('super_admin')->check()) {
         return true;
     }
-    if ( && method_exists(, 'can') && ->can('access-dashboard')) {
+    if ($user && method_exists($user, 'can') && $user->can('access-dashboard')) {
         return true;
     }
     return false;
 }, ['guards' => ['super_admin', 'web']]);
 
 // Client session channel - open to anonymous users with matching SID
-Broadcast::channel('client.{sid}', function (, ) {
+Broadcast::channel('client.{sid}', function ($user, $sid) {
     // Allow access if the SID matches the cookie
-     = request()->cookie('visitor_sid');
-    return  === ;
+    $visitorSid = request()->cookie('visitor_sid');
+    return $visitorSid === $sid;
 });
