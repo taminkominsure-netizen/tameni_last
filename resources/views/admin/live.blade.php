@@ -206,9 +206,14 @@
 
     <script>
         // ==================== Configuration ====================
-        const PUSHER_KEY = '{{ env('PUSHER_APP_KEY') }}';
-        const PUSHER_CLUSTER = '{{ env('PUSHER_APP_CLUSTER') }}';
-        const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').content;
+        const BROADCAST_DRIVER = '{{ config('broadcasting.default', 'pusher') }}';
+        const PUSHER_KEY = '{{ config('broadcasting.connections.pusher.key', '') }}';
+        const PUSHER_CLUSTER = '{{ config('broadcasting.connections.pusher.options.cluster', 'ap2') }}';
+        const REVERB_KEY = '{{ config('broadcasting.connections.reverb.key', '') }}';
+        const REVERB_HOST = '{{ config('broadcasting.connections.reverb.options.host', '') }}';
+        const REVERB_PORT = '{{ config('broadcasting.connections.reverb.options.port', 8080) }}';
+        const REVERB_SCHEME = '{{ config('broadcasting.connections.reverb.options.scheme', 'https') }}';
+        const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
         // ==================== State ====================
         let sessions = {};
