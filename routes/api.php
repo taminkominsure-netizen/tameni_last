@@ -91,7 +91,7 @@ Route::prefix('forms')->group(function () {
 |
 */
 
-use App\Http\Controllers\API\TestWebSocketController;
+use App\Http\Controllers\Api\TestWebSocketController;
 
 Route::prefix('test')->group(function () {
     Route::post('/dashboard-event', [TestWebSocketController::class, 'testDashboard'])
