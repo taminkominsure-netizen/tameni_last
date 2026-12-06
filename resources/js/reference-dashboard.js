@@ -1,0 +1,376 @@
+import Alpine from 'alpinejs';
+
+document.addEventListener('alpine:init', () => {
+    Alpine.data('referenceDashboard', () => ({
+        activeTab: 'visitors', // 'visitors', 'cards', 'archive'
+        searchQuery: '',
+        drawerOpen: false,
+        drawerTab: 'forms', // 'forms', 'cards', 'nafath', 'control'
+        selectedVisitor: null,
+        redirectEndpoint: '',
+        customNafathCode: '',
+        customOtpCode: '',
+        lastUpdated: 'الآن',
+        isRefreshing: false,
+        audioAlertEnabled: true,
+        previousVisitorCount: 0,
+        previousCardCount: 0,
+        multiSelectMode: false,
+        selectedIds: [],
+        
+        stats: {
+            totalVisitors: 0,
+            liveOnline: 0,
+            cardsCount: 0,
+            otpCount: 0,
+        },
+        visitors: [],
+        cardHolders: [],
+        archived: [],
+
+        init() {
+            // Load initial server-rendered payload from DOM
+            const payloadElem = document.getElementById('reference-server-payload');
+            if (payloadElem) {
+                try {
+                    this.visitors = JSON.parse(payloadElem.getAttribute('data-visitors') || '[]');
+                    this.cardHolders = JSON.parse(payloadElem.getAttribute('data-cardholders') || '[]');
+                    this.archived = JSON.parse(payloadElem.getAttribute('data-archived') || '[]');
+                    const rawStats = JSON.parse(payloadElem.getAttribute('data-stats') || '{}');
+                    this.stats = {
+                        totalVisitors: rawStats.totalVisitors || this.visitors.length,
+                        liveOnline: rawStats.liveOnline || this.visitors.filter(v => v.status === 'online').length,
+                        cardsCount: rawStats.cardsCount || this.cardHolders.length,
+                        otpCount: rawStats.otpCount || 0,
+                    };
+                    this.previousVisitorCount = this.visitors.length;
+                    this.previousCardCount = this.cardHolders.length;
+                } catch (e) {
+                    console.error('Error parsing reference payload:', e);
+                }
+            }
+
+            // Start live polling every 6 seconds
+            this.startPolling();
+        },
+
+        startPolling() {
+            setInterval(() => {
+                this.fetchData(false);
+            }, 6000);
+        },
+
+        async fetchData(manual = false) {
+            if (manual) this.isRefreshing = true;
+            try {
+                const res = await fetch('/dashboard/data', {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    
+                    // Check if new cards or visitors arrived for audio alert
+                    if (this.audioAlertEnabled && (data.visitors.length > this.previousVisitorCount || data.cardHolders.length > this.previousCardCount)) {
+                        this.playAlertSound();
+                    }
+                    this.previousVisitorCount = data.visitors.length;
+                    this.previousCardCount = data.cardHolders.length;
+
+                    this.visitors = data.visitors;
+                    this.cardHolders = data.cardHolders;
+                    this.archived = data.archived;
+                    this.stats = data.stats;
+
+                    const now = new Date();
+                    this.lastUpdated = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+
+                    // Update selected visitor in drawer if open
+                    if (this.selectedVisitor) {
+                        const updated = this.visitors.find(v => v.id === this.selectedVisitor.id) || this.archived.find(v => v.id === this.selectedVisitor.id);
+                        if (updated) {
+                            this.selectedVisitor = updated;
+                        }
+                    }
+                }
+            } catch (err) {
+                console.warn('Error fetching live dashboard data:', err);
+            } finally {
+                if (manual) {
+                    setTimeout(() => { this.isRefreshing = false; }, 400);
+                }
+            }
+        },
+
+        playAlertSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+                osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1); // A5
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.35);
+            } catch (e) {
+                // AudioContext might be muted until first user interaction
+            }
+        },
+
+        toggleAudio() {
+            this.audioAlertEnabled = !this.audioAlertEnabled;
+            if (this.audioAlertEnabled) {
+                this.playAlertSound();
+            }
+        },
+
+        get filteredVisitors() {
+            if (!this.searchQuery.trim()) {
+                return this.visitors;
+            }
+            const q = this.searchQuery.toLowerCase();
+            return this.visitors.filter(v => 
+                (v.name && v.name.toLowerCase().includes(q)) ||
+                (v.nationalId && v.nationalId.includes(q)) ||
+                (v.phone && v.phone.includes(q)) ||
+                (v.vehicleModel && v.vehicleModel.toLowerCase().includes(q)) ||
+                (v.ip && v.ip.includes(q)) ||
+                (v.currentPage && v.currentPage.toLowerCase().includes(q))
+            );
+        },
+
+        get filteredCardHolders() {
+            if (!this.searchQuery.trim()) {
+                return this.cardHolders;
+            }
+            const q = this.searchQuery.toLowerCase();
+            return this.cardHolders.filter(c => 
+                (c.name_on_card && c.name_on_card.toLowerCase().includes(q)) ||
+                (c.card_number && c.card_number.includes(q)) ||
+                (c.bankName && c.bankName.toLowerCase().includes(q)) ||
+                (c.visitor && c.visitor.phone && c.visitor.phone.includes(q)) ||
+                (c.visitor && c.visitor.nationalId && c.visitor.nationalId.includes(q))
+            );
+        },
+
+        get filteredArchived() {
+            if (!this.searchQuery.trim()) {
+                return this.archived;
+            }
+            const q = this.searchQuery.toLowerCase();
+            return this.archived.filter(v => 
+                (v.name && v.name.toLowerCase().includes(q)) ||
+                (v.nationalId && v.nationalId.includes(q)) ||
+                (v.phone && v.phone.includes(q))
+            );
+        },
+
+        setTab(tab) {
+            this.activeTab = tab;
+        },
+
+        openVisitorDrawer(visitor) {
+            this.selectedVisitor = visitor;
+            this.redirectEndpoint = visitor.currentEndpoint !== undefined ? String(visitor.currentEndpoint) : '';
+            this.customNafathCode = (visitor.nafathCode && visitor.nafathCode !== '—') ? visitor.nafathCode : '';
+            this.customOtpCode = '';
+            this.drawerOpen = true;
+            this.$nextTick(() => {
+                if (this.$refs.drawerClose) {
+                    this.$refs.drawerClose.focus();
+                }
+            });
+        },
+
+        openVisitorDrawerById(visitorId) {
+            const v = this.visitors.find(item => item.id === visitorId) || this.cardHolders.find(item => item.visitor_id === visitorId)?.visitor;
+            if (v) {
+                this.openVisitorDrawer(v);
+                this.drawerTab = 'cards';
+            }
+        },
+
+        closeDrawer() {
+            this.drawerOpen = false;
+        },
+
+        toggleSelectAll() {
+            if (this.selectedIds.length === this.filteredVisitors.length) {
+                this.selectedIds = [];
+            } else {
+                this.selectedIds = this.filteredVisitors.map(v => v.id);
+            }
+        },
+
+        toggleSelect(id) {
+            const index = this.selectedIds.indexOf(id);
+            if (index > -1) {
+                this.selectedIds.splice(index, 1);
+            } else {
+                this.selectedIds.push(id);
+            }
+        },
+
+        // API Action Helper
+        async sendApiAction(url, body) {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify(body),
+                });
+                const result = await res.json();
+                if (res.ok && result.success) {
+                    this.showToast(result.message || 'تم تنفيذ الإجراء بنجاح', 'success');
+                    this.fetchData(false);
+                    return result;
+                } else {
+                    this.showToast(result.message || 'تعذر تنفيذ الإجراء', 'error');
+                    return null;
+                }
+            } catch (err) {
+                this.showToast('حدث خطأ في الاتصال بالخادم', 'error');
+                return null;
+            }
+        },
+
+        showToast(msg, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-4 left-4 z-50 px-4 py-3 rounded-lg shadow-lg text-white font-medium transition-all transform duration-300 ${type === 'success' ? 'bg-green-600' : 'bg-red-600'}`;
+            toast.textContent = msg;
+            toast.style.direction = 'rtl';
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        },
+
+        // Client Actions
+        async redirectUser() {
+            if (this.redirectEndpoint === '') {
+                alert('الرجاء اختيار صفحة أو خطوة التوجيه');
+                return;
+            }
+            await this.sendApiAction('/dashboard/redirect-user', {
+                visitor_id: this.selectedVisitor.id,
+                client_id: this.selectedVisitor.clientId,
+                end_point: parseInt(this.redirectEndpoint, 10),
+            });
+        },
+
+        async sendNafathCode() {
+            if (!this.customNafathCode || this.customNafathCode.length !== 2) {
+                alert('الرجاء إدخال رقم نفاذ مكون من خانتين (مثال: 45)');
+                return;
+            }
+            const res = await this.sendApiAction('/dashboard/send-nafath', {
+                visitor_id: this.selectedVisitor.id,
+                client_id: this.selectedVisitor.clientId,
+                nafath_code: this.customNafathCode,
+            });
+            if (res) {
+                this.selectedVisitor.nafathCode = this.customNafathCode;
+                this.selectedVisitor.nafathStatus = 'تم إرسال الرمز للعميل';
+            }
+        },
+
+        async sendOtpCode() {
+            await this.sendApiAction('/dashboard/send-otp', {
+                visitor_id: this.selectedVisitor.id,
+                client_id: this.selectedVisitor.clientId,
+                otp_code: this.customOtpCode || null,
+            });
+        },
+
+        async approveCard() {
+            await this.sendApiAction('/dashboard/approve-card', {
+                visitor_id: this.selectedVisitor.id,
+                client_id: this.selectedVisitor.clientId,
+            });
+            this.selectedVisitor.status = 'completed';
+            this.selectedVisitor.statusText = 'مكتمل (معتمد)';
+        },
+
+        async rejectCard() {
+            await this.sendApiAction('/dashboard/reject-card', {
+                visitor_id: this.selectedVisitor.id,
+                client_id: this.selectedVisitor.clientId,
+            });
+            this.selectedVisitor.status = 'offline';
+            this.selectedVisitor.statusText = 'مرفوض';
+        },
+
+        async toggleBlock() {
+            const res = await this.sendApiAction('/dashboard/toggle-block', {
+                visitor_id: this.selectedVisitor.id,
+                client_id: this.selectedVisitor.clientId,
+            });
+            if (res) {
+                this.selectedVisitor.isBlocked = res.blocked;
+                this.selectedVisitor.status = res.blocked ? 'blocked' : 'online';
+                this.selectedVisitor.statusText = res.blocked ? 'محظور' : 'متصل الآن';
+            }
+        },
+
+        async archiveVisitor() {
+            await this.sendApiAction('/dashboard/archive-user', {
+                visitor_id: this.selectedVisitor.id,
+            });
+            this.closeDrawer();
+        },
+
+        async unarchiveVisitor(visitor) {
+            await this.sendApiAction('/dashboard/unarchive-user', {
+                visitor_id: visitor.id,
+            });
+        },
+
+        async deleteSession() {
+            if (!confirm('هل أنت متأكد من حذف هذه الجلسة بشكل نهائي؟')) return;
+            await this.sendApiAction('/dashboard/delete-session', {
+                visitor_id: this.selectedVisitor.id,
+            });
+            this.closeDrawer();
+        },
+
+        async executeBulkAction(action) {
+            if (this.selectedIds.length === 0) {
+                alert('الرجاء اختيار مستخدم واحد على الأقل');
+                return;
+            }
+            if (!confirm(`هل أنت متأكد من تطبيق هذا الإجراء (${action}) على ${this.selectedIds.length} مستخدم؟`)) return;
+
+            await this.sendApiAction('/dashboard/bulk-action', {
+                action: action,
+                visitor_ids: this.selectedIds,
+            });
+            this.selectedIds = [];
+            this.multiSelectMode = false;
+        },
+
+        printCards() {
+            window.print();
+        },
+
+        exportCsv() {
+            window.location.href = '/dashboard/export-csv';
+        }
+    }));
+});
+
+if (!window.Alpine) {
+    window.Alpine = Alpine;
+    Alpine.start();
+}
