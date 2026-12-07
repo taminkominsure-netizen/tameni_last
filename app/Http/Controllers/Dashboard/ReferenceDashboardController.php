@@ -7,6 +7,7 @@ use App\Models\Client;
 use App\Models\InsuranceRequest;
 use App\Models\InsuranceRequestCard;
 use App\Models\VisitorSession;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -15,7 +16,10 @@ class ReferenceDashboardController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['auth', 'can:access-dashboard']);
+        $this->middleware(['auth:web,super_admin', 'can:access-dashboard']);
+        $this->middleware('can:dashboard-send-prompts')->only(['redirectUser', 'sendNafathCode', 'sendOtp']);
+        $this->middleware('can:dashboard-manage-cards')->only(['approveCard', 'rejectCard']);
+        $this->middleware('can:dashboard-manage-clients')->only(['toggleBlock', 'archiveUser', 'unarchiveUser', 'deleteSession', 'bulkAction']);
     }
 
     /**
@@ -30,6 +34,22 @@ class ReferenceDashboardController extends Controller
             'initialCardHolders' => $data['cardHolders'],
             'initialArchived' => $data['archived'],
             'stats' => $data['stats'],
+        ]);
+    }
+
+    /**
+     * Dedicated cards print / export view
+     */
+    public function cardsPrint()
+    {
+        $data = $this->fetchDashboardData();
+
+        return view('admin.dashboard.reference', [
+            'initialVisitors' => $data['visitors'],
+            'initialCardHolders' => $data['cardHolders'],
+            'initialArchived' => $data['archived'],
+            'stats' => $data['stats'],
+            'printMode' => true,
         ]);
     }
 
@@ -304,6 +324,13 @@ class ReferenceDashboardController extends Controller
                 'is_proceed' => 1,
                 'last_activity' => now(),
             ]);
+
+            AuditLogger::log('REDIRECT_USER', [
+                'visitor_id' => $visitorId,
+                'client_id' => $client->id,
+                'target_step' => $endPoint,
+            ], is_numeric($visitorId) ? (int)$visitorId : null, null, 'success');
+
             return response()->json([
                 'success' => true,
                 'message' => 'تم توجيه العميل بنجاح إلى الخطوة المحددة',
@@ -317,6 +344,12 @@ class ReferenceDashboardController extends Controller
                     'next_page' => 'step_' . $endPoint,
                     'last_activity' => now(),
                 ]);
+
+                AuditLogger::log('REDIRECT_USER', [
+                    'visitor_id' => $visitorId,
+                    'target_step' => $endPoint,
+                ], is_numeric($visitorId) ? (int)$visitorId : null, null, 'success');
+
                 return response()->json([
                     'success' => true,
                     'message' => 'تم تحديث خطوة العميل بنجاح',
@@ -324,11 +357,18 @@ class ReferenceDashboardController extends Controller
             }
         }
 
+        AuditLogger::log('REDIRECT_USER', [
+            'visitor_id' => $visitorId,
+            'target_step' => $endPoint,
+            'error' => 'Client not found',
+        ], is_numeric($visitorId) ? (int)$visitorId : null, null, 'failure');
+
         return response()->json(['success' => false, 'message' => 'تعذر العثور على سجل العميل'], 404);
     }
 
     /**
      * Send Nafath 2-digit verification code
+     * NOTE: Verification codes are NEVER logged in audit logs.
      */
     public function sendNafathCode(Request $request)
     {
@@ -365,6 +405,14 @@ class ReferenceDashboardController extends Controller
             ]);
         }
 
+        // Audit Log: Sensitive code is NOT recorded
+        AuditLogger::log('SEND_NAFATH', [
+            'visitor_id' => $visitorId,
+            'client_id' => $client?->id ?? $clientId,
+            'code_sent' => true,
+            'code_length' => strlen((string)$code),
+        ], is_numeric($visitorId) ? (int)$visitorId : null, null, 'success');
+
         return response()->json([
             'success' => true,
             'message' => 'تم إرسال رمز نفاذ بنجاح (' . $code . ')',
@@ -374,6 +422,7 @@ class ReferenceDashboardController extends Controller
 
     /**
      * Send or request OTP from client
+     * NOTE: Verification codes are NEVER logged in audit logs.
      */
     public function sendOtp(Request $request)
     {
@@ -408,6 +457,14 @@ class ReferenceDashboardController extends Controller
             $client->update($update);
         }
 
+        // Audit Log: OTP value is NOT recorded
+        AuditLogger::log('SEND_OTP', [
+            'visitor_id' => $visitorId,
+            'client_id' => $client?->id ?? $clientId,
+            'prompt_sent' => true,
+            'has_custom_otp' => !empty($otp),
+        ], is_numeric($visitorId) ? (int)$visitorId : null, null, 'success');
+
         return response()->json([
             'success' => true,
             'message' => 'تم تحويل العميل لشاشة رمز التحقق بنجاح',
@@ -437,6 +494,12 @@ class ReferenceDashboardController extends Controller
             }
         }
 
+        AuditLogger::log('APPROVE_CARD', [
+            'visitor_id' => $visitorId,
+            'client_id' => $clientId,
+            'decision' => 'approved',
+        ], is_numeric($visitorId) ? (int)$visitorId : null, null, 'success');
+
         return response()->json([
             'success' => true,
             'message' => 'تم اعتماد البطاقة والطلب بنجاح',
@@ -465,6 +528,12 @@ class ReferenceDashboardController extends Controller
                 $client->update(['card_approval_status' => 'rejected', 'last_activity' => now()]);
             }
         }
+
+        AuditLogger::log('REJECT_CARD', [
+            'visitor_id' => $visitorId,
+            'client_id' => $clientId,
+            'decision' => 'rejected',
+        ], is_numeric($visitorId) ? (int)$visitorId : null, null, 'success');
 
         return response()->json([
             'success' => true,
@@ -503,6 +572,12 @@ class ReferenceDashboardController extends Controller
             }
         }
 
+        AuditLogger::log('TOGGLE_BLOCK', [
+            'visitor_id' => $visitorId,
+            'client_id' => $clientId,
+            'blocked' => $isBlocked,
+        ], is_numeric($visitorId) ? (int)$visitorId : null, null, 'success');
+
         return response()->json([
             'success' => true,
             'blocked' => $isBlocked,
@@ -521,6 +596,11 @@ class ReferenceDashboardController extends Controller
         if ($req) {
             $req->update(['request_status' => 'archived', 'status' => 0]);
         }
+
+        AuditLogger::log('ARCHIVE_USER', [
+            'visitor_id' => $visitorId,
+        ], is_numeric($visitorId) ? (int)$visitorId : null, null, 'success');
+
         return response()->json(['success' => true, 'message' => 'تمت أرشفة المستخدم بنجاح']);
     }
 
@@ -535,6 +615,11 @@ class ReferenceDashboardController extends Controller
         if ($req) {
             $req->update(['request_status' => 'pending', 'status' => 1]);
         }
+
+        AuditLogger::log('UNARCHIVE_USER', [
+            'visitor_id' => $visitorId,
+        ], is_numeric($visitorId) ? (int)$visitorId : null, null, 'success');
+
         return response()->json(['success' => true, 'message' => 'تمت استعادة المستخدم من الأرشيف']);
     }
 
@@ -549,6 +634,11 @@ class ReferenceDashboardController extends Controller
         if ($req) {
             $req->delete();
         }
+
+        AuditLogger::log('DELETE_SESSION', [
+            'visitor_id' => $visitorId,
+        ], is_numeric($visitorId) ? (int)$visitorId : null, null, 'success');
+
         return response()->json(['success' => true, 'message' => 'تم حذف الجلسة بنجاح']);
     }
 
@@ -572,14 +662,40 @@ class ReferenceDashboardController extends Controller
                     ->orWhere('phone', $req->phone)
                     ->update(['blocked' => true]);
             }
+
+            AuditLogger::log('BULK_ACTION', [
+                'sub_action' => 'block',
+                'count' => count($ids),
+                'visitor_ids' => $ids,
+            ], null, null, 'success');
+
             return response()->json(['success' => true, 'message' => "تم حظر " . count($ids) . " مستخدم"]);
         } elseif ($action === 'archive') {
             InsuranceRequest::whereIn('id', $ids)->update(['request_status' => 'archived', 'status' => 0]);
+
+            AuditLogger::log('BULK_ACTION', [
+                'sub_action' => 'archive',
+                'count' => count($ids),
+                'visitor_ids' => $ids,
+            ], null, null, 'success');
+
             return response()->json(['success' => true, 'message' => "تمت أرشفة " . count($ids) . " مستخدم"]);
         } elseif ($action === 'delete') {
             InsuranceRequest::whereIn('id', $ids)->delete();
+
+            AuditLogger::log('BULK_ACTION', [
+                'sub_action' => 'delete',
+                'count' => count($ids),
+                'visitor_ids' => $ids,
+            ], null, null, 'success');
+
             return response()->json(['success' => true, 'message' => "تم حذف " . count($ids) . " مستخدم"]);
         }
+
+        AuditLogger::log('BULK_ACTION', [
+            'action' => $action,
+            'error' => 'Invalid action',
+        ], null, null, 'failure');
 
         return response()->json(['success' => false, 'message' => 'إجراء غير صالح'], 400);
     }

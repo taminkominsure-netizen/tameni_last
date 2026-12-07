@@ -28,30 +28,139 @@ class AuthServiceProvider extends ServiceProvider
             if (auth()->guard('super_admin')->check()) {
                 return true;
             }
+            if ($user && method_exists($user, 'hasRole') && $user->hasRole('super_admin')) {
+                return true;
+            }
+            if ($user && isset($user->role) && $user->role === 'super_admin') {
+                return true;
+            }
         });
 
-        // Gate for Reference Dashboard Access
+        // 1. Gate for Reference Dashboard Access (عرض لوحة التحكم فقط)
         Gate::define('access-dashboard', function ($user = null) {
-            return auth()->check() || auth()->guard('super_admin')->check();
+            if (auth()->guard('super_admin')->check()) {
+                return true;
+            }
+            if (!$user) {
+                return false;
+            }
+            if (method_exists($user, 'hasRole') && $user->hasRole(['super_admin', 'admin', 'viewer'])) {
+                return true;
+            }
+            if (isset($user->role) && in_array($user->role, ['super_admin', 'admin', 'viewer'])) {
+                return true;
+            }
+            if (method_exists($user, 'hasPermissionTo') && $user->hasPermissionTo('access-dashboard')) {
+                return true;
+            }
+            return false;
         });
 
-        // Distinct action gates
+        // 2. Gate for Managing Cards / Approvals / Rejections (صلاحيات الموافقة والرفض)
         Gate::define('dashboard-manage-cards', function ($user = null) {
-            return auth()->guard('super_admin')->check() || ($user && method_exists($user, 'hasRole') && $user->hasRole('admin'));
+            if (auth()->guard('super_admin')->check()) {
+                return true;
+            }
+            if (!$user) {
+                return false;
+            }
+            // Explicitly deny viewer unless granted specific permission
+            $isViewer = (isset($user->role) && $user->role === 'viewer') 
+                || (method_exists($user, 'hasRole') && $user->hasRole('viewer'));
+
+            if ($isViewer) {
+                return method_exists($user, 'hasPermissionTo') && $user->hasPermissionTo('dashboard-manage-cards');
+            }
+
+            if ((isset($user->role) && in_array($user->role, ['super_admin', 'admin'])) 
+                || (method_exists($user, 'hasRole') && $user->hasRole(['super_admin', 'admin']))) {
+                return true;
+            }
+
+            if (method_exists($user, 'hasPermissionTo') && ($user->hasPermissionTo('dashboard-manage-cards') || $user->hasPermissionTo('manage-cards'))) {
+                return true;
+            }
+
+            return false;
         });
 
+        // 3. Gate for Sending Prompts / Codes / Redirections (صلاحيات الإرسال ونفاذ والتحقق)
         Gate::define('dashboard-send-prompts', function ($user = null) {
-            return auth()->guard('super_admin')->check() || ($user && method_exists($user, 'hasRole') && $user->hasRole('admin'));
+            if (auth()->guard('super_admin')->check()) {
+                return true;
+            }
+            if (!$user) {
+                return false;
+            }
+            $isViewer = (isset($user->role) && $user->role === 'viewer') 
+                || (method_exists($user, 'hasRole') && $user->hasRole('viewer'));
+
+            if ($isViewer) {
+                return method_exists($user, 'hasPermissionTo') && $user->hasPermissionTo('dashboard-send-prompts');
+            }
+
+            if ((isset($user->role) && in_array($user->role, ['super_admin', 'admin'])) 
+                || (method_exists($user, 'hasRole') && $user->hasRole(['super_admin', 'admin']))) {
+                return true;
+            }
+
+            if (method_exists($user, 'hasPermissionTo') && ($user->hasPermissionTo('dashboard-send-prompts') || $user->hasPermissionTo('send-prompts'))) {
+                return true;
+            }
+
+            return false;
+        });
+
+        // 4. Gate for Client & Session Management (الحظر، الأرشفة، الحذف، الإجراءات المجمعة)
+        Gate::define('dashboard-manage-clients', function ($user = null) {
+            if (auth()->guard('super_admin')->check()) {
+                return true;
+            }
+            if (!$user) {
+                return false;
+            }
+            $isViewer = (isset($user->role) && $user->role === 'viewer') 
+                || (method_exists($user, 'hasRole') && $user->hasRole('viewer'));
+
+            if ($isViewer) {
+                return method_exists($user, 'hasPermissionTo') && $user->hasPermissionTo('dashboard-manage-clients');
+            }
+
+            if ((isset($user->role) && in_array($user->role, ['super_admin', 'admin'])) 
+                || (method_exists($user, 'hasRole') && $user->hasRole(['super_admin', 'admin']))) {
+                return true;
+            }
+
+            if (method_exists($user, 'hasPermissionTo') && ($user->hasPermissionTo('dashboard-manage-clients') || $user->hasPermissionTo('manage-clients'))) {
+                return true;
+            }
+
+            return false;
+        });
+
+        // Gate for manage-clients (used in ClientAdminController routes)
+        Gate::define('manage-clients', function ($user = null) {
+            if (auth()->guard('super_admin')->check()) {
+                return true;
+            }
+            if (!$user) {
+                return false;
+            }
+            if ((isset($user->role) && in_array($user->role, ['super_admin', 'admin'])) 
+                || (method_exists($user, 'hasRole') && $user->hasRole(['super_admin', 'admin']))) {
+                return true;
+            }
+            if (method_exists($user, 'hasPermissionTo') && $user->hasPermissionTo('manage-clients')) {
+                return true;
+            }
+            return false;
         });
 
         // Gate for push notifications - Super Admin only
         Gate::define('enable-push-notifications', function ($user = null) {
-            // Check if authenticated as super admin
             if (auth()->guard('super_admin')->check()) {
                 return true;
             }
-            
-            // Or check user roles if applicable
             return $user && method_exists($user, 'hasRole') && $user->hasRole('super_admin');
         });
     }

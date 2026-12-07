@@ -249,24 +249,38 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::middleware(['auth', 'can:access-dashboard', 'admin.security'])->group(function () {
+Route::middleware(['auth:web,super_admin', 'can:access-dashboard', 'admin.security'])->group(function () {
+    // ─── Dashboard Viewing & Data Polling (عرض لوحة التحكم فقط) ─────────────
     Route::get('/dashboard', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/reference-preview', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'index'])
         ->name('dashboard.reference');
     Route::get('/dashboard/reference-preview/data', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'data'])
         ->name('dashboard.reference.data');
     Route::get('/dashboard/data', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'data'])->name('dashboard.data');
-    Route::post('/dashboard/redirect-user', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'redirectUser'])->name('dashboard.redirect-user');
-    Route::post('/dashboard/send-nafath', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'sendNafathCode'])->name('dashboard.send-nafath');
-    Route::post('/dashboard/send-otp', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'sendOtp'])->name('dashboard.send-otp');
-    Route::post('/dashboard/approve-card', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'approveCard'])->name('dashboard.approve-card');
-    Route::post('/dashboard/reject-card', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'rejectCard'])->name('dashboard.reject-card');
-    Route::post('/dashboard/toggle-block', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'toggleBlock'])->name('dashboard.toggle-block');
-    Route::post('/dashboard/archive-user', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'archiveUser'])->name('dashboard.archive-user');
-    Route::post('/dashboard/unarchive-user', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'unarchiveUser'])->name('dashboard.unarchive-user');
-    Route::post('/dashboard/delete-session', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'deleteSession'])->name('dashboard.delete-session');
-    Route::post('/dashboard/bulk-action', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'bulkAction'])->name('dashboard.bulk-action');
+    Route::get('/dashboard/cards-print', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'cardsPrint'])->name('dashboard.cards-print.alt');
     Route::get('/dashboard/export-csv', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'exportCsv'])->name('dashboard.export-csv');
+
+    // ─── Sending Prompts & Navigation (صلاحيات الإرسال ونفاذ) ────────────────
+    Route::middleware('can:dashboard-send-prompts')->group(function () {
+        Route::post('/dashboard/redirect-user', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'redirectUser'])->name('dashboard.redirect-user');
+        Route::post('/dashboard/send-nafath', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'sendNafathCode'])->name('dashboard.send-nafath');
+        Route::post('/dashboard/send-otp', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'sendOtp'])->name('dashboard.send-otp');
+    });
+
+    // ─── Card Approvals & Rejections (صلاحيات الموافقة والرفض) ──────────────
+    Route::middleware('can:dashboard-manage-cards')->group(function () {
+        Route::post('/dashboard/approve-card', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'approveCard'])->name('dashboard.approve-card');
+        Route::post('/dashboard/reject-card', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'rejectCard'])->name('dashboard.reject-card');
+    });
+
+    // ─── Client Moderation & Sessions (الحظر، الأرشفة، الحذف، الإجراءات المجمعة) ─
+    Route::middleware('can:dashboard-manage-clients')->group(function () {
+        Route::post('/dashboard/toggle-block', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'toggleBlock'])->name('dashboard.toggle-block');
+        Route::post('/dashboard/archive-user', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'archiveUser'])->name('dashboard.archive-user');
+        Route::post('/dashboard/unarchive-user', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'unarchiveUser'])->name('dashboard.unarchive-user');
+        Route::post('/dashboard/delete-session', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'deleteSession'])->name('dashboard.delete-session');
+        Route::post('/dashboard/bulk-action', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'bulkAction'])->name('dashboard.bulk-action');
+    });
     Route::get('/clients/getActiveActionClientsAjax', [ClientMonitorController::class, 'getActiveActionClientsAjax'])
         ->name('client.getActiveActionClientsAjax');
 
