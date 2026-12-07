@@ -132,10 +132,10 @@
 <body class="reference-dashboard-body">
     <!-- Server-rendered Payload for Initial Hydration -->
     <div id="reference-server-payload" 
-         data-visitors='@json($initialVisitors ?? [])'
-         data-cardholders='@json($initialCardHolders ?? [])'
-         data-archived='@json($initialArchived ?? [])'
-         data-stats='@json($stats ?? ["totalVisitors" => 0, "liveOnline" => 0, "cardsCount" => 0, "otpCount" => 0])'
+         data-visitors='@json($initialVisitors)'
+         data-cardholders='@json($initialCardHolders)'
+         data-archived='@json($initialArchived)'
+         data-stats='@json($stats)'
          style="display: none;"></div>
 
     <div class="reference-dashboard" x-data="referenceDashboard"

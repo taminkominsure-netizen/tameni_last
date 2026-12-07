@@ -23,6 +23,27 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
+        // Super admin bypass for all gates
+        Gate::before(function ($user, $ability) {
+            if (auth()->guard('super_admin')->check()) {
+                return true;
+            }
+        });
+
+        // Gate for Reference Dashboard Access
+        Gate::define('access-dashboard', function ($user = null) {
+            return auth()->check() || auth()->guard('super_admin')->check();
+        });
+
+        // Distinct action gates
+        Gate::define('dashboard-manage-cards', function ($user = null) {
+            return auth()->guard('super_admin')->check() || ($user && method_exists($user, 'hasRole') && $user->hasRole('admin'));
+        });
+
+        Gate::define('dashboard-send-prompts', function ($user = null) {
+            return auth()->guard('super_admin')->check() || ($user && method_exists($user, 'hasRole') && $user->hasRole('admin'));
+        });
+
         // Gate for push notifications - Super Admin only
         Gate::define('enable-push-notifications', function ($user = null) {
             // Check if authenticated as super admin
@@ -35,4 +56,3 @@ class AuthServiceProvider extends ServiceProvider
         });
     }
 }
-
